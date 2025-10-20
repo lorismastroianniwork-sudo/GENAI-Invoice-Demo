@@ -1,0 +1,154 @@
+<mvc:View displayBlock="true" controllerName="project1.controller.View2" height="100%"
+    xmlns="sap.uxap"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:f="sap.f"
+    xmlns:m="sap.m"
+    xmlns:form="sap.ui.layout.form">
+    <m:Page>
+        <m:headerContent>
+            <m:Panel stickyHeader="true">
+                <m:HBox justifyContent="SpaceBetween">
+                    <m:Button text="Back" icon="sap-icon://nav-back" press="onBack" type="Emphasized" />
+                </m:HBox>
+            </m:Panel>
+        </m:headerContent>
+        <!-- Layout flessibile per gestire lo split -->
+        <f:FlexibleColumnLayout id="flexibleColumnLayout" layout="TwoColumnsMidExpanded">
+            <!-- Prima colonna: PDF Viewer -->
+            <f:beginColumnPages>
+                <m:PDFViewer id="pdfViewerId" class="sapUiSmallMarginEnd" title="{invoice_new>/fileName}" height="100%" width="100%" source="{pdfModel>/Source}" isTrustedSource="true" loaded=".onPDFLoaded" error=".onError" />
+            </f:beginColumnPages>
+
+            <!-- Seconda colonna: ObjectPageLayout -->
+            <f:midColumnPages>
+                <ObjectPageLayout id="ObjectPageLayout" showTitleInHeaderContent="true" alwaysShowContentHeader="true" preserveHeaderStateOnScroll="false" headerContentPinnable="true" isChildPage="true" showFooter="true">
+                    <headerTitle>
+                        <ObjectPageDynamicHeaderTitle>
+                            <expandedHeading>
+                                <m:Title text="{invoice_new>/fileName}" wrapping="true" class="sapUiSmallMarginEnd" />
+                            </expandedHeading>
+
+                            <snappedHeading>
+                                <m:Title text="{invoice_new>fileName}" wrapping="true" class="sapUiSmallMarginEnd" />
+                            </snappedHeading>
+                        </ObjectPageDynamicHeaderTitle>
+                    </headerTitle>
+
+                    <headerContent>
+                        <form:Form id="formDisplay" editable="false" class="sapUiSmallMarginBottom">
+                            <form:layout>
+                                <form:ResponsiveGridLayout />
+                            </form:layout>
+                            <form:formContainers>
+                                <form:FormContainer>
+                                    <form:formElements>
+                                        <!-- Titolo sopra -->
+                                        <form:FormElement>
+                                            <form:fields>
+                                                <m:HBox width="25%">
+                                                    <m:Avatar src="sap-icon://pdf-attachment" press="openPreview" />
+                                                    <!--<m:Label text="{i18n>documentName}:" class="sapUiTinyMarginEnd sapUiSmallMarginBottom" />
+                                        <m:Title text="{invoice_new>/0/DocName}" level="H2" class="sapUiSmallMarginBottom" />-->
+                                                </m:HBox>
+                                            </form:fields>
+                                        </form:FormElement>
+
+                                        <form:FormElement>
+                                            <form:fields>
+                                                <m:HBox width="100%" justifyContent="Start" visible="{= ${invoice_new>/status} === 'DONE' ? false : true}" class="sapUiTinyMarginBottom sapUiTinyMarginTop">
+                                                    <m:HBox width="25%">
+                                                        <m:Label text="{i18n>data}:" class="sapUiTinyMarginEnd" />
+                                                        <m:Text text="{invoice_new>/created}" class="boldText" />
+                                                    </m:HBox>
+                                                    <m:HBox width="25%">
+                                                        <m:Label text="{i18n>ndocument}:" class="sapUiTinyMarginEnd sapUiTinyMarginStart" />
+                                                        <m:Text text="{invoice_new>/0/NumeroDocumentoSAP}" class="boldText" />
+                                                    </m:HBox>
+                                                </m:HBox>
+                                            </form:fields>
+                                        </form:FormElement>
+
+                                        <!-- Riga 1 con HBox -->
+                                        <form:FormElement>
+                                            <form:fields>
+                                                <m:HBox width="100%" justifyContent="SpaceBetween">
+                                                    <m:HBox width="50%">
+                                                        <m:Label text="{i18n>invoiceType}:" class="sapUiTinyMarginEnd" />
+                                                        <m:Text text="{invoice_new>/documentType}" class="boldText" />
+                                                    </m:HBox>
+                                                   <!--  <m:HBox width="25%">
+                                                        <m:Label text="{i18n>supplier}:" class="sapUiTinyMarginEnd" />
+                                                        <m:Text text="{invoice_new>/0/Fornitore}" class="boldText" />
+                                                    </m:HBox> -->
+                                                   <!--  <m:HBox width="25%">
+                                                        <m:Label text="{i18n>amount}:" class="sapUiTinyMarginEnd" />
+                                                        <m:Text text="{invoice_new>/0/Importo}" class="boldText" />
+                                                    </m:HBox> -->
+                                                    <m:HBox width="50%">
+                                                        <m:Label text="{i18n>invoiceStatus}:" class="sapUiTinyMarginEnd" />
+                                                        <m:Text text="{invoice_new>/status}" class="boldText" />
+                                                    </m:HBox>
+                                                </m:HBox>
+                                            </form:fields>
+                                        </form:FormElement>
+                                    </form:formElements>
+                                </form:FormContainer>
+                            </form:formContainers>
+                        </form:Form>
+                    </headerContent>
+
+                    <sections>
+                        <ObjectPageSection>
+                            <subSections>
+                                <ObjectPageSubSection>
+                                    <blocks>
+                                        <m:Table id="headerTable" items="{invoiceDetails>/HeaderFields}" class="sapUiResponsiveMargin" width="95%" inset="false">
+                                            <m:headerToolbar>
+                                                <m:OverflowToolbar>
+                                                    <!-- Titolo della Tabella con il numero dei campi 
+                                        <m:Title text="{invoiceDetails>/headerText}" />-->
+                                                </m:OverflowToolbar>
+                                            </m:headerToolbar>
+                                            <m:columns>
+                                                <m:Column width="0.1%">
+                                                    <m:Text text="" />
+                                                </m:Column>
+                                                <m:Column width="50%">
+                                                    <m:Text text="{i18n>label}" />
+                                                </m:Column>
+                                                <m:Column width="50%">
+                                                    <m:Text text="{i18n>value}" />
+                                                </m:Column>
+                                            </m:columns>
+                                            <m:items>
+                                                <m:ColumnListItem>
+                                                    <m:cells>
+                                                        <m:FlexBox justifyContent="Center" alignItems="Start" width="50%" height="100%">
+                                                            <m:Button id="stateBtn" text="" type="{invoiceDetails>State}" icon="none" class="rettangolareButton" />
+                                                        </m:FlexBox>
+                                                        <m:Text text="{invoiceDetails>Label}" width="50%" />
+                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>KeyTab} === '02' ? false : true}" width="50%" change="onValueChange" />
+                                                    </m:cells>
+                                                </m:ColumnListItem>
+                                            </m:items>
+                                        </m:Table>
+                                    </blocks>
+                                </ObjectPageSubSection>
+                            </subSections>
+                        </ObjectPageSection>
+                    </sections>
+                </ObjectPageLayout>
+            </f:midColumnPages>
+        </f:FlexibleColumnLayout>
+        <m:footer>
+            <m:Bar id="footerBar">
+                <m:contentLeft>
+                    <m:Button text="{i18n>cancel}" press="onCancel" type="Transparent" icon="sap-icon://decline" />
+                </m:contentLeft>
+                <m:contentRight>
+                    <m:Button text="{i18n>save}" press="onSave" type="Emphasized" icon="sap-icon://save" />
+                </m:contentRight>
+            </m:Bar>
+        </m:footer>
+    </m:Page>
+</mvc:View>

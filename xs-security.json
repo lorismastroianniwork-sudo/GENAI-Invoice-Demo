@@ -1,0 +1,33 @@
+{
+  "xsappname": "test_invoice",
+  "tenant-mode": "dedicated",
+  "description": "Security profile of called application",
+  "scopes": [
+    {
+      "name": "uaa.user",
+      "description": "UAA"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Token_Exchange",
+      "description": "UAA",
+      "scope-references": [
+        "uaa.user"
+      ]
+    }
+  ],
+   "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.applicationstudio.cloud.sap/**",
+      "https://*.cfapps.us10.hana.ondemand.com/**",
+      "https://*.cfapps.us10-001.hana.ondemand.com/**",
+      "https://*.authentication.us10.hana.ondemand.com/**",
+      "https://*.authentication.us10-001.hana.ondemand.com/**",
+      "http://localhost:5000/**",
+      "http://localhost:*/**",
+      "https://localhost:5000/**"
+    ]
+  }
+
+}

@@ -1,0 +1,121 @@
+{
+   "VCAP_SERVICES": {
+  "destination": [
+    {
+      "binding_guid": "4405e468-072a-4ec0-b05b-9797e1e1d16e",
+      "binding_name": null,
+      "credentials": {
+        "clientid": "sb-clonef5dd86c29102492c8db2f034ea7467f0!b527709|destination-xsappname!b62",
+        "clientsecret": "4405e468-072a-4ec0-b05b-9797e1e1d16e$tfTSxjrW62wKeUsHajHVngy3DqvW9eFy-g6ZYDD4hpI=",
+        "credential-type": "binding-secret",
+        "identityzone": "0a04b8c2trial",
+        "instanceid": "f5dd86c2-9102-492c-8db2-f034ea7467f0",
+        "tenantid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+        "tenantmode": "dedicated",
+        "token-type": [
+          "xsuaa"
+        ],
+        "uaadomain": "authentication.us10.hana.ondemand.com",
+        "uri": "https://destination-configuration.cfapps.us10.hana.ondemand.com",
+        "url": "https://0a04b8c2trial.authentication.us10.hana.ondemand.com",
+        "verificationkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuCJgBPSni/Ipr7CFhkAh\nNi2TbzOLp41pT52z9hpCZMpxgVg1j9wJnTEuCkifKx5iyoBan52cX0YP9trl1ep2\n77OEo9CGJPBPzud5k438DmOjGZ+dJ0qIfTUqXVDvFPHAu3zSy1Z3sZRCu83QRJIO\nd5FV3qHd9SuEm1IE1TJW2ainZBgaD9qZHPqXvN1PaIYHN4VpXpF0k2aUwka6Ge1q\nwZd2VWpu05AroLuEzUHkjkjkjTcM/5nj4kbCtmRSkAk5Oinpzx29iW0lAnHKqrM/\nWabmdCs6O9NqfvORToasOUS0Sfhyc9cO5qnqqZYzyoGCfmGHChp3bYHmwiXPwukg\nBwIDAQAB\n-----END PUBLIC KEY-----",
+        "xsappname": "clonef5dd86c29102492c8db2f034ea7467f0!b527709|destination-xsappname!b62"
+      },
+      "instance_guid": "f5dd86c2-9102-492c-8db2-f034ea7467f0",
+      "instance_name": "test_invoice-destination-service",
+      "label": "destination",
+      "name": "test_invoice-destination-service",
+      "plan": "lite",
+      "provider": null,
+      "syslog_drain_url": null,
+      "tags": [
+        "destination",
+        "conn",
+        "connsvc"
+      ],
+      "volume_mounts": []
+    }
+  ],
+  "html5-apps-repo": [
+    {
+      "binding_guid": "e82ccf5f-dc22-49be-9ce2-f5f93195cd57",
+      "binding_name": null,
+      "credentials": {
+        "grant_type": "client_credentials",
+        "saasregistryenabled": true,
+        "sap.cloud.service": "html5-apps-repo-rt",
+        "uaa": {
+          "apiurl": "https://api.authentication.us10.hana.ondemand.com",
+          "clientid": "sb-d0bed2ae-6294-4408-bf18-6d5c27cbea06!b527709|html5-apps-repo-uaa!b424",
+          "clientsecret": "e82ccf5f-dc22-49be-9ce2-f5f93195cd57$ywQG39GYnzrXZZmlR6fqY3OmaA7fZyo1-3mfT7DMn2E=",
+          "credential-type": "binding-secret",
+          "identityzone": "0a04b8c2trial",
+          "identityzoneid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+          "sburl": "https://internal-xsuaa.authentication.us10.hana.ondemand.com",
+          "serviceInstanceId": "d0bed2ae-6294-4408-bf18-6d5c27cbea06",
+          "subaccountid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+          "tenantid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+          "tenantmode": "dedicated",
+          "uaadomain": "authentication.us10.hana.ondemand.com",
+          "url": "https://0a04b8c2trial.authentication.us10.hana.ondemand.com",
+          "verificationkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuCJgBPSni/Ipr7CFhkAh\nNi2TbzOLp41pT52z9hpCZMpxgVg1j9wJnTEuCkifKx5iyoBan52cX0YP9trl1ep2\n77OEo9CGJPBPzud5k438DmOjGZ+dJ0qIfTUqXVDvFPHAu3zSy1Z3sZRCu83QRJIO\nd5FV3qHd9SuEm1IE1TJW2ainZBgaD9qZHPqXvN1PaIYHN4VpXpF0k2aUwka6Ge1q\nwZd2VWpu05AroLuEzUHkjkjkjTcM/5nj4kbCtmRSkAk5Oinpzx29iW0lAnHKqrM/\nWabmdCs6O9NqfvORToasOUS0Sfhyc9cO5qnqqZYzyoGCfmGHChp3bYHmwiXPwukg\nBwIDAQAB\n-----END PUBLIC KEY-----",
+          "xsappname": "d0bed2ae-6294-4408-bf18-6d5c27cbea06!b527709|html5-apps-repo-uaa!b424",
+          "zoneid": "cbdc3172-2341-412d-9c04-91c6f0d08166"
+        },
+        "uri": "https://html5-apps-repo-rt.cfapps.us10.hana.ondemand.com",
+        "vendor": "SAP"
+      },
+      "instance_guid": "d0bed2ae-6294-4408-bf18-6d5c27cbea06",
+      "instance_name": "test_invoice_html_repo_runtime",
+      "label": "html5-apps-repo",
+      "name": "test_invoice_html_repo_runtime",
+      "plan": "app-runtime",
+      "provider": null,
+      "syslog_drain_url": null,
+      "tags": [
+        "html5appsrepo",
+        "html5-apps-repo-rt",
+        "html5-apps-rt",
+        "html5-apps-repo-dt",
+        "html5-apps-dt"
+      ],
+      "volume_mounts": []
+    }
+  ],
+  "xsuaa": [
+    {
+      "binding_guid": "a0f1c4dd-0bcd-4754-b536-804ac063460b",
+      "binding_name": null,
+      "credentials": {
+        "apiurl": "https://api.authentication.us10.hana.ondemand.com",
+        "clientid": "sb-test_invoice!t527709",
+        "clientsecret": "a0f1c4dd-0bcd-4754-b536-804ac063460b$bIu28OWmSCfpptPP81OBnBl3qHu3ixVjC7xyBxuZeyU=",
+        "credential-type": "binding-secret",
+        "identityzone": "0a04b8c2trial",
+        "identityzoneid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+        "sburl": "https://internal-xsuaa.authentication.us10.hana.ondemand.com",
+        "serviceInstanceId": "5fcaf185-117a-4b7f-bcb8-191bfb01c245",
+        "subaccountid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+        "tenantid": "cbdc3172-2341-412d-9c04-91c6f0d08166",
+        "tenantmode": "dedicated",
+        "uaadomain": "authentication.us10.hana.ondemand.com",
+        "url": "https://0a04b8c2trial.authentication.us10.hana.ondemand.com",
+        "verificationkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuCJgBPSni/Ipr7CFhkAh\nNi2TbzOLp41pT52z9hpCZMpxgVg1j9wJnTEuCkifKx5iyoBan52cX0YP9trl1ep2\n77OEo9CGJPBPzud5k438DmOjGZ+dJ0qIfTUqXVDvFPHAu3zSy1Z3sZRCu83QRJIO\nd5FV3qHd9SuEm1IE1TJW2ainZBgaD9qZHPqXvN1PaIYHN4VpXpF0k2aUwka6Ge1q\nwZd2VWpu05AroLuEzUHkjkjkjTcM/5nj4kbCtmRSkAk5Oinpzx29iW0lAnHKqrM/\nWabmdCs6O9NqfvORToasOUS0Sfhyc9cO5qnqqZYzyoGCfmGHChp3bYHmwiXPwukg\nBwIDAQAB\n-----END PUBLIC KEY-----",
+        "xsappname": "test_invoice!t527709",
+        "zoneid": "cbdc3172-2341-412d-9c04-91c6f0d08166"
+      },
+      "instance_guid": "5fcaf185-117a-4b7f-bcb8-191bfb01c245",
+      "instance_name": "test_invoice-xsuaa-service",
+      "label": "xsuaa",
+      "name": "test_invoice-xsuaa-service",
+      "plan": "application",
+      "provider": null,
+      "syslog_drain_url": null,
+      "tags": [
+        "xsuaa"
+      ],
+      "volume_mounts": []
+    }
+  ]
+}
+}

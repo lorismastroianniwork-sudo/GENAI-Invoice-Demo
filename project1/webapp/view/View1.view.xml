@@ -1,0 +1,133 @@
+<mvc:View controllerName="project1.controller.View1"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+    <Page id="page">
+        <content>
+            <!-- <Toolbar>
+                <Label text="Search:"/>
+                <SearchField id="input" liveChange="onSearch" tooltip="Filter by" placeholder="Cerca per Nome o Categoria" width="44%"/>
+                <ToolbarSeparator/>
+                <Label text="Filter by:"/>
+                <Select id="filterSelect" tooltip="Filter by" change=".onFilterChange" forceSelection="false" width="44%">
+                    <core:Item key="" text="Filter by Nome"/>
+                    <core:Item key="" text="Filter by Categoria"/>
+                </Select>
+            </Toolbar>
+            <ToolbarSeparator/>
+            <Toolbar>
+                <Label text="Sort by:"/>
+                <Select id="sortSelect" tooltip="Sort by" change=".onSortChange" forceSelection="false" width="95%">
+                    <core:Item key="" text="No sorting"/>
+                    <core:Item key="Nome" text="Sort by Nome"/>
+                    <core:Item key="Categoria" text="Sort by Categoria"/>
+                    <core:Item key="Quantità" text="Sort by Quantità"/>
+                </Select>
+            </Toolbar>
+            <ToolbarSeparator/> -->
+            <IconTabBar id="idIconTabBar" select=".onFilterSelect" class="sapUiResponsiveContentPadding" headerMode="Inline">
+                <items>
+                    <IconTabFilter text="{i18n>tabToRegister}" key="01">
+                        <!-- Tab Da Registrare -->
+                        <Table id="tableToRegister" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices'}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="MultiSelect" selectionChange="onSelectionChange">
+                            <headerToolbar>
+                                <OverflowToolbar>
+                                    <ToolbarSpacer/>
+                                    <OverflowToolbarButton press="onPressAdd" icon="sap-icon://add" tooltip="{i18n>add}" id="addBtn" />
+                                    <Button text="{i18n>post}" press="onPressPost" id="postBtn" enabled="false"/>
+                                    <Button text="{i18n>delete}" press="onDelete" id="deleteBtn" enabled="false" />
+                                    <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSort"/>
+                                    <OverflowToolbarButton icon="sap-icon://filter" tooltip="{i18n>filter}" text="{i18n>filter}" press="onFilter"/>
+                                    <Button text="{i18n>reset}" press="onReset" id="resetBtn"/>
+                                </OverflowToolbar>
+                            </headerToolbar>
+                            <columns>
+                                <Column width="12em">
+                                    <Text text="{i18n>documentName}"/>
+                                </Column>
+                                <Column width="12em">
+                                    <Text text="{i18n>invoiceStatus}"/>
+                                </Column>
+                                <Column width="12rem" demandPopin="true">
+                                    <Text text="{i18n>invoiceType}"/>
+                                </Column>
+                                <Column width="12rem" demandPopin="true">
+                                    <Text text="{i18n>uploadDate}"/>
+                                </Column>
+                                <!-- <Column width="12rem" demandPopin="true">
+                                    <Text text="{i18n>amount}"/>
+                                </Column>
+                                <Column width="12rem" demandPopin="true">
+                                    <Text text="{i18n>state}"/>
+                                </Column> -->
+                            </columns>
+                            <items>
+                                <ColumnListItem vAlign="Middle" type="Navigation" press="onRowSelect">
+                                    <cells>
+                                        <Text text="{invoice>fileName}"/>
+                                        <Text text="{invoice>status}"/>
+                                        <Text text="{invoice>documentType}"/>
+                                        
+                                        <Text text="{parts: [{path: 'invoice>created'}, {value: 'dd-MM-yyyy HH:mm'}],
+                                            formatter: '.formatter.formatDate'}"/>
+                                        <!-- <Button text="{invoice>status}%" type="{invoice>status}" icon="{invoice>status}" class="buttonState"></Button> -->
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <IconTabFilter text="{i18n>tabRegistered}" key="02">
+                        <!-- Tab Registrata -->
+                        <Table id="tableRegistered" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices'}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="None" selectionChange="onSelectionChange">
+                            <headerToolbar>
+                                <OverflowToolbar>
+                                    <ToolbarSpacer/>
+                                    <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSortRegistered"/>
+                                    <OverflowToolbarButton icon="sap-icon://filter" tooltip="{i18n>filter}" text="{i18n>filter}" press="onFilterRegistered"/>
+                                    <Button text="{i18n>reset}" press="onReset" id="resetBtn2"/>
+                                </OverflowToolbar>
+                            </headerToolbar>
+                            <columns>
+                                <Column>
+                                    <Text text="{i18n>documentName}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>invoiceStatus}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>invoiceType}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>supplier}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>amount}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>data}"/>
+                                </Column>
+                                <Column>
+                                    <Text text="{i18n>ndocument}"/>
+                                </Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem vAlign="Middle" type="Navigation" press="onRowSelect">
+                                    <cells>
+                                        <Text text="{invoice>DocName}"/>
+                                        <Text text="{invoice>StatoFattura}"/>
+                                        <Text text="{invoice>TipoFattura}"/>
+                                        <Text text="{invoice>Fornitore}"/>
+                                        <Text text="{invoice>Importo}"/>
+                                        <Text text="{invoice>DataRegistrazione}"/>
+                                        <Text text="{invoice>NumeroDocumentoSAP}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </content>
+    </Page>
+</mvc:View>

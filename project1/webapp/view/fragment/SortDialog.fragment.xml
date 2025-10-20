@@ -1,0 +1,12 @@
+<c:FragmentDefinition xmlns="sap.m"
+	xmlns:c="sap.ui.core">
+	<ViewSettingsDialog confirm="onApplySort" >
+		<sortItems>
+			<ViewSettingsItem text="{i18n>DocName}" key="DocName" selected="true" />
+			<ViewSettingsItem text="{i18n>StatoFattura}" key="StatoFattura" />
+			<ViewSettingsItem text="{i18n>TipoFattura}" key="TipoFattura" />
+			<ViewSettingsItem text="{i18n>Fornitore}" key="Fornitore" />
+			<ViewSettingsItem text="{i18n>Importo}" key="Importo" />
+		</sortItems>
+	</ViewSettingsDialog>
+</c:FragmentDefinition>

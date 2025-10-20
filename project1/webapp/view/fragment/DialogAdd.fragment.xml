@@ -1,0 +1,20 @@
+<c:FragmentDefinition xmlns="sap.m"
+    xmlns:c="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:u="sap.ui.unified">
+
+    <Dialog id="addInvoiceDialog" title="{i18n>addNewInvoice}">
+        <content>
+            <VBox  class="customVBox">
+                <u:FileUploader id="fileUploader" name="myFileUpload" uploadUrl="upload/" tooltip="{i18n>uploadTooltip}" uploadComplete="handleUploadComplete"  change="onFileChange"/>
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button id="uploadButton" text="{i18n>uploadFile}" press="handleUploadPress" type="Emphasized" enabled="false"/>
+        </beginButton>
+        <endButton>
+            <Button text="{i18n>cancel}" press="onPressClose" type="Transparent"/>
+        </endButton>
+    </Dialog>
+</c:FragmentDefinition>

@@ -1,0 +1,47 @@
+/* Enter your custom styles here */
+
+.sapMBtnReject {
+    background-color: red !important;
+    border-color: red !important;
+    color: white !important;
+}
+
+.sapMBtn:hover>.sapMBtnHoverable.sapMBtnReject:not(.sapMBtnActive):not(.sapMToggleBtnPressed) bdi {
+    color: white;
+}
+
+.sapMBtnReject .sapMBtnIcon {
+    color: white !important;
+}
+
+.rettangolareButton {
+    border-radius: 0 !important;
+    min-width: 100px; 
+    height: 100%;
+    display: block;
+    margin: 0 auto;
+}
+
+.customVBox {
+    margin-left: 5px; 
+    margin-top: 10px; 
+    width: 25rem;
+    height: 3rem;
+}
+
+.buttonState {
+    width: 7rem;
+}
+
+.boldText{
+    font-weight:bold;
+}
+
+.sapUxAPObjectPageSectionHeader{
+    height: 0rem !important;
+    padding: 0 0 0 0 !important;
+}
+
+.sapUxAPObjectPageSection{
+    margin-top: 0rem !important;
+}

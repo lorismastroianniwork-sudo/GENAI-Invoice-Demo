@@ -1,0 +1,575 @@
+sap.ui.define([
+    "project1/controller/BaseController",
+    "../model/formatter",
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
+    "sap/ui/model/Sorter",
+    "sap/ui/core/Fragment",
+    "sap/m/MessageBox",
+    "sap/m/MessageToast",
+    "sap/ui/core/BusyIndicator"
+
+], (BaseController, formatter, JSONModel, Filter, FilterOperator, Sorter, Fragment, MessageBox, MessageToast, BusyIndicator) => {
+    "use strict";
+
+    return BaseController.extend("project1.controller.View1", {
+        formatter: formatter,
+
+
+        onInit() {
+            BusyIndicator.show(0);
+            /*  var oModel = new JSONModel(sap.ui.require.toUrl("project1/model/Invoice.json"));
+             this.getView().setModel(oModel); */
+
+            /*  this.getView().setModel(new JSONModel({
+                 filters: []
+             }), "invoiceFilter"); */
+
+            this._oRouter = sap.ui.core.UIComponent.getRouterFor(this);
+            this._oRouter.getRoute("view1").attachMatched(this._onRouteMatched, this);
+
+
+        },
+
+
+        _onRouteMatched: async function () {
+            try {
+                this.i18n = this.getView().getModel("i18n").getResourceBundle();
+
+                var oData = await this.getDocumentJobs();
+
+                this.getView().setModel(new JSONModel({
+                    Invoices: oData.results
+                }), "invoice");
+            } catch (e) {
+
+            } finally {
+                BusyIndicator.hide();
+            }
+
+            // Ottieni le tabelle
+            /*    var tableToRegister = this.byId("tableToRegister");
+   
+               this.formatFilter(tableToRegister);
+               var oBindingToRegister = tableToRegister.getBinding("items");
+   
+               // Crea i filtri per la tabella "Da registrare"
+               var aFiltersToRegister = [
+                   new Filter("CodiceStato", FilterOperator.EQ, "01")
+               ];
+               oBindingToRegister.filter(aFiltersToRegister);
+   
+               // Filtro per la tabella "Registrata"
+               var tableRegistered = this.byId("tableRegistered");
+               var oBindingRegistered = tableRegistered.getBinding("items");
+   
+               var aFiltersRegistered = [
+                   new Filter("CodiceStato", FilterOperator.EQ, "02")
+               ];
+               oBindingRegistered.filter(aFiltersRegistered);
+   
+               // Imposta la tab selezionata
+               this.getView().byId("idIconTabBar").setSelectedKey("01"); */
+        },
+
+
+
+
+        formatFilter: function (table) {
+            var aItems = table.getItems();
+
+            // Crea un array per contenere i valori dei filtri
+            var aFiltersToRegister = [];
+
+            // Estrai i dati da ciascuna riga (ColumnListItem) della tabella
+            aItems.forEach(function (oItem) {
+                // Accedi alle celle della riga
+                var cells = oItem.getCells();
+
+                // Estrai i dati necessari dalle celle
+                var docName = cells[0].getText();  // Ad esempio, il valore nella prima cella
+                var tipoFattura = cells[2].getText();  // Valore nella terza cella
+                var fornitore = cells[3].getText();  // Valore nella quarta cella
+                var importo = cells[4].getText();  // Valore nella quinta cella
+
+                // Crea un filtro per ciascun dato estratto (ad esempio, puoi fare una comparazione)
+                if (docName) {
+                    aFiltersToRegister.push(new Filter("DocName", FilterOperator.EQ, docName));
+                }
+                if (tipoFattura) {
+                    aFiltersToRegister.push(new Filter("TipoFattura", FilterOperator.EQ, tipoFattura));
+                }
+                if (fornitore) {
+                    aFiltersToRegister.push(new Filter("Fornitore", FilterOperator.EQ, fornitore));
+                }
+                if (importo) {
+                    aFiltersToRegister.push(new Filter("Importo", FilterOperator.EQ, importo));
+                }
+            });
+
+            var oBindingToRegister = table.getBinding("items");
+            oBindingToRegister.filter(aFiltersToRegister);
+            this.getView().getModel("invoiceFilter").setProperty("/filters", aFiltersToRegister);
+
+
+        },
+
+
+        onFilterSelect: function (oEvent, sKey) {
+            if (sKey == null || sKey == undefined) {
+                var sKey = oEvent.getParameter("key"); // Ottieni la chiave della scheda selezionata
+
+            }
+            var aFilters = [];
+
+            // Applica il filtro in base alla scheda selezionata
+            if (sKey === "01") {
+                var oTable = this.byId("tableToRegister");
+                var oBinding = oTable.getBinding("items");
+
+                aFilters.push(new Filter("CodiceStato", FilterOperator.EQ, "01"));
+            } else if (sKey === "02") {
+                var oTable = this.byId("tableRegistered");
+                var oBinding = oTable.getBinding("items");
+                aFilters.push(new Filter("CodiceStato", FilterOperator.EQ, "02"));
+
+            }
+            // Applica il filtro alla binding della tabella
+            oBinding.filter(aFilters);
+
+        },
+
+        /* onFilterSelect: function (oEvent) {
+             var sSelectedKey = oEvent.getParameter("key");
+             var oViewSettingsDialog = this.byId("viewSettingsDialog");
+         
+             if (sSelectedKey === "01") {
+                 // Imposta il modello per la tab 'Da registrare'
+                 //oViewSettingsDialog.setModel(this.getView().getModel("invoice"), "invoice");
+                 oViewSettingsDialog.getFilterItems().forEach(function (oFilterItem) {
+                     oFilterItem.bindProperty("items", "invoice>/InvoicesToRegister");
+                 });
+             } else if (sSelectedKey === "02") {
+                 // Imposta il modello per la tab 'Registrata'
+                 var tableRegistered = this.byId("tableRegistered");
+                 var oBindingRegistered = tableRegistered.getBinding("items");
+ 
+                 // Ora prendi il modello e legalo direttamente agli item della tabella
+                 var oModel = this.getView().getModel("invoice");
+ 
+                 oViewSettingsDialog.getFilterItems().forEach(function (oFilterItem) {
+                     // Associa i filtri agli stessi dati mostrati nella tabella
+                     oFilterItem.bindProperty("items", {
+                         path: oBindingRegistered.getPath(), // Utilizza il path degli items dalla tabella
+                         model: "invoice"
+                     });
+                 });    
+ 
+             }
+         },*/
+
+        onRowSelect: function (oEvent) {
+            try {
+                BusyIndicator.show(0);
+                var parms = {};
+                var invoiceId = oEvent.getSource().getBindingContext("invoice").getProperty("id");
+                parms.ID = invoiceId;
+                this.goToRoute("view2", { query: parms });
+            } catch (e) {
+
+            } finally {
+                //BusyIndicator.hide()
+            }
+
+        },
+
+        onPressAdd: async function (oEvent) {
+            var oView = this.getView();
+            //Creo il dialog se non esiste
+            if (!this._insertDialog) {
+                this._insertDialog = await Fragment.load({
+                    id: oView.getId(),
+                    name: "project1.view.fragment.DialogAdd",
+                    controller: this
+                }).then(function (oDialog) {
+                    oView.addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+            this._insertDialog.open();
+        },
+
+        onPressClose: function () {
+            this._insertDialog.close()
+        },
+
+        onSort: async function (oEvent) {
+            var oView = this.getView();
+            if (!this._sortDialog) {
+                this._sortDialog = await Fragment.load({
+                    id: oView.getId(),
+                    name: "project1.view.fragment.SortDialog",
+                    controller: this
+                }).then(function (oDialog) {
+                    oView.addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+            this._sortDialog.open();
+        },
+
+        onSortRegistered: async function (oEvent) {
+            var oView = this.getView();
+            if (!this._sortDialog) {
+                this._sortDialog = await Fragment.load({
+                    id: oView.getId(),
+                    name: "project1.view.fragment.SortDialogRegistered",
+                    controller: this
+                }).then(function (oDialog) {
+                    oView.addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+            this._sortDialog.open();
+        },
+
+        onApplySort: function (oEvent) {
+            this._sortDialog = null;
+            var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
+            if (selectedTab === "01") {
+                var oTable = this.byId("tableToRegister");
+            } else {
+                var oTable = this.byId("tableRegistered");
+            }
+
+            var mParams = oEvent.getParameters(),
+                oBinding = oTable.getBinding("items"),
+                sPath,
+                bDescending,
+                aSorters = [];
+
+            sPath = mParams.sortItem.getKey();
+            bDescending = mParams.sortDescending;
+            aSorters.push(new Sorter(sPath, bDescending));
+
+            // apply the selected sort and group settings
+            oBinding.sort(aSorters);
+            //this._sortDialog.close();
+        },
+
+        onFilter: async function (oEvent) {
+            this._filterDialog = null;
+            var oView = this.getView();
+            var oIconTabBar = oView.byId("idIconTabBar");
+            var sSelectedKey = oIconTabBar.getSelectedKey(); // Ottieni la tab attiva
+
+            var oModel = this.getView().getModel("invoice");
+            var aInvoices = oModel.getProperty("/Invoices"); // Recupera tutte le fatture
+
+            // Filtra i dati in base alla tab attiva
+            var aFilteredInvoices = aInvoices.filter(function (oInvoice) {
+                return oInvoice.CodiceStato === sSelectedKey; // Mostra solo le fatture corrispondenti alla tab attiva
+            });
+
+            // Aggiorna il modello dei filtri con i dati filtrati
+            var oFilterModel = this.getView().getModel("invoiceFilter");
+            oFilterModel.setProperty("/filters", aFilteredInvoices);
+
+            // Carica la dialog solo se non esiste già
+            if (!this._filterDialog) {
+                this._filterDialog = await Fragment.load({
+                    id: oView.getId(),
+                    name: "project1.view.fragment.FilterDialog",
+                    controller: this
+                }).then(function (oDialog) {
+                    oView.addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+
+            this._filterDialog.open();
+        },
+
+        onFilterRegistered: async function (oEvent) {
+            this._filterDialog = null;
+            var oView = this.getView();
+            var oIconTabBar = oView.byId("idIconTabBar");
+            var sSelectedKey = oIconTabBar.getSelectedKey(); // Ottieni la tab attiva
+
+            var oModel = this.getView().getModel("invoice");
+            var aInvoices = oModel.getProperty("/Invoices"); // Recupera tutte le fatture
+
+            // Filtra i dati in base alla tab attiva
+            var aFilteredInvoices = aInvoices.filter(function (oInvoice) {
+                return oInvoice.CodiceStato === sSelectedKey; // Mostra solo le fatture corrispondenti alla tab attiva
+            });
+
+            // Aggiorna il modello dei filtri con i dati filtrati
+            var oFilterModel = this.getView().getModel("invoiceFilter");
+            oFilterModel.setProperty("/filters", aFilteredInvoices);
+
+            // Carica la dialog solo se non esiste già
+            if (!this._filterDialog) {
+                this._filterDialog = await Fragment.load({
+                    id: oView.getId(),
+                    name: "project1.view.fragment.FilterDialogRegistered",
+                    controller: this
+                }).then(function (oDialog) {
+                    oView.addDependent(oDialog);
+                    return oDialog;
+                });
+            }
+
+            this._filterDialog.open();
+        },
+        /* onFilter: async function (oEvent) {
+             var oView = this.getView();
+             if (!this._filterDialog) {
+                 this._filterDialog = await Fragment.load({
+                     id: oView.getId(),
+                     name: "project1.view.fragment.FilterDialog",
+                     controller: this
+                 }).then(function (oDialog) {
+                     oView.addDependent(oDialog);
+                     return oDialog;
+                 });
+             }
+             this._filterDialog.open();
+         },*/
+
+
+        onApplyFilter: function (oEvent) {
+
+            var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
+            if (selectedTab === "01") {
+                var oTable = this.byId("tableToRegister");
+            } else {
+                var oTable = this.byId("tableRegistered");
+            }
+            var mParams = oEvent.getParameters(),
+                filterName = Object.keys(mParams.filterCompoundKeys)[0],
+                oBinding = oTable.getBinding("items"),
+                aFilters = [];
+
+            mParams.filterItems.forEach(function (oItem) {
+                var aSplit = oItem.getKey();
+                var oFilter = new Filter(filterName, FilterOperator.EQ, aSplit);
+                var oFilterTable = new Filter("CodiceStato", FilterOperator.EQ, selectedTab);
+                aFilters.push(oFilter, oFilterTable);
+            });
+
+            // apply filter settings
+            oBinding.filter(aFilters);
+
+        },
+
+        onReset: function () {
+            var oView = this.getView();
+            var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
+            if (selectedTab === "01") {
+                var oTable = this.byId("tableToRegister");
+            } else {
+                var oTable = this.byId("tableRegistered");
+            }
+            var oBinding = oTable.getBinding("items");
+            var oIconTab = oView.byId("idIconTabBar");
+            oBinding.filter([]);
+            oBinding.sort([]);
+            this.onFilterSelect(null, oIconTab.getSelectedKey());
+
+
+            if (this._filterDialog) {
+                this._filterDialog.destroy();
+                this._filterDialog = null;
+            } else if (this._sortDialog) {
+                this._sortDialog.destroy();
+                this._sortDialog = null;
+            } // altrimenti ho già la dialog aperta alla vecchia lista dei filtri
+
+            // Refresh del modello
+            oView.getModel("invoice").refresh(true);
+
+        },
+
+        onDelete: function () {
+            var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
+            if (selectedTab === "01") {
+                var oTable = this.byId("tableToRegister");
+            } else {
+                var oTable = this.byId("tableRegistered");
+            }
+            const oModel = this.getView().getModel("invoice");
+            let aInvoices = oModel.getProperty("/Invoices");
+
+            // Ottieni gli elementi selezionati
+            const aSelectedItems = oTable.getSelectedItems();
+
+            if (aSelectedItems.length === 0) {
+                MessageBox.warning(this.i18n.getText("noSelectionMsg"));
+                return;
+            }
+
+            MessageBox.confirm(this.i18n.getText("deleteMultiple"), {
+                title: this.i18n.getText("Eliminazione"),
+                actions: [MessageBox.Action.YES, MessageBox.Action.NO],
+                onClose: function (oAction) {
+                    if (oAction === MessageBox.Action.YES) {
+                        // Ottieni gli indici e rimuovi gli elementi
+                        let aIndices = aSelectedItems.map(item =>
+                            parseInt(item.getBindingContext("invoice").getPath().split("/").pop())
+                        ).sort((a, b) => b - a); // Ordine inverso per evitare problemi
+
+                        aIndices.forEach(index => aInvoices.splice(index, 1));
+
+                        // Aggiorna il modello e svuota la selezione
+                        oModel.setProperty("/Invoices", aInvoices);
+                        oTable.removeSelections();
+                        MessageBox.success(this.i18n.getText("deleteSuccess"));
+                    }
+                }.bind(this)
+            });
+        },
+
+        onSelectionChange: function (oEvent) {
+            const oTable = oEvent.getSource();
+            const aSelectedItems = oTable.getSelectedContexts();
+            const postBtn = this.byId("postBtn");
+            const deleteBtn = this.byId("deleteBtn");
+
+            if (aSelectedItems.length > 0) {
+                postBtn.setEnabled(true);
+                deleteBtn.setEnabled(true);
+
+            } else {
+                postBtn.setEnabled(false);
+                deleteBtn.setEnabled(false);
+
+            }
+        },
+
+        onFileChange: function () {
+            var oFileUploader = this.byId("fileUploader");
+            var oUploadButton = this.byId("uploadButton");
+            var sFileName = oFileUploader.getValue();
+
+            // Salva il nome del file come variabile di stato
+            this._sFileName = sFileName;
+
+            oUploadButton.setEnabled(!!oFileUploader.getValue());
+        },
+
+        handleUploadComplete: function (oEvent) {
+            var sResponse = "File upload complete. Status: 200",
+                iHttpStatusCode = parseInt(/\d{3}/.exec(sResponse)[0]),
+                sMessage;
+
+            if (sResponse) {
+                sMessage = iHttpStatusCode === 200 ? sResponse + " (Upload Success)" : sResponse + " (Upload Error)";
+                MessageToast.show(sMessage);
+            }
+
+            if (iHttpStatusCode === 200) {
+                var sFileName = this._sFileName;
+                var oModel = this.getView().getModel("invoice");
+                var aData = oModel.getProperty("/Invoices");
+
+                // Aggiunta del nuovo file con nome e altri campi vuoti
+                aData.push({
+                    DocName: sFileName,
+                    StatoFattura: "To Register",
+                    CodiceStato: "01",
+                    TipoFattura: "Digatal",
+                    Fornitore: "Agency C",
+                    Importo: "1500 EUR",
+                    ConfidenceRate: {
+
+                        "value": "80-100",
+
+                        "state": "Success",
+
+                        "icon": "sap-icon://trend-up"
+
+                    },
+                });
+
+                //oModel.setProperty("/Invoices", aData);
+            }
+            oModel.refresh(true);
+            this.onPressClose();
+        },
+
+        handleUploadPress: function () {
+            var oFileUploader = this.byId("fileUploader");
+            var oUploadButton = this.byId("uploadButton");
+            var sFileName = oFileUploader.getValue();
+
+            if (!sFileName) {
+                MessageToast.show(this.i18n.getText("uploadFileSelectError"));
+                return;
+
+            }
+
+            var sFileExtension = sFileName.split('.').pop().toLowerCase();
+            if (sFileExtension !== "pdf") {
+                MessageToast.show(this.i18n.getText("uploadFileError"));
+                return;
+            }
+
+            oFileUploader.checkFileReadable().then(function () {
+                oFileUploader.upload();
+            }, function (error) {
+
+                MessageToast.show(this.i18n.getText("fileNotReadable"));
+            }).then(function () {
+                oFileUploader.clear();
+                oUploadButton.setEnabled(false);
+            });
+        },
+
+        onPressPost: function () {
+            var oTable = this.byId("tableToRegister");
+            var aSelectedItems = oTable.getSelectedItems();
+            var oModel = this.getView().getModel("invoice");
+
+            if (aSelectedItems.length === 0) {
+                MessageBox.warning(this.i18n.getText("noSelectionMessage"));
+                return;
+            }
+
+            MessageBox.confirm(this.i18n.getText("postMessageText"), {
+                title: this.i18n.getText("postMessageTitle"),
+                actions: [MessageBox.Action.YES, MessageBox.Action.NO],
+                onClose: function (oAction) {
+                    if (oAction === MessageBox.Action.YES) {
+                        var aDocumentNumbers = [];
+
+                        aSelectedItems.forEach(function (oItem) {
+                            var oContext = oItem.getBindingContext("invoice");
+                            var oData = oContext.getObject();
+                            oData.CodiceStato = "02";
+                            oData.StatoFattura = "Registered";
+                            var today = new Date();
+                            var formattedDate = today.toISOString().split("T")[0];
+                            oData.DataRegistrazione = formattedDate;
+                            if (oData.NumeroDocumentoSAP) {
+                                aDocumentNumbers.push(oData.NumeroDocumentoSAP);
+                            }
+                        });
+
+                        oTable.removeSelections();
+                        oModel.refresh(true);
+                        if (aDocumentNumbers.length > 0) {
+                            MessageBox.success(this.i18n.getText("savedMessage", [aDocumentNumbers.join(", ")]));
+                        } else {
+                            MessageBox.success(this.i18n.getText("savedMessageNoDoc"));
+                        }
+                    }
+                }.bind(this)
+            });
+        },
+
+
+
+    });
+});

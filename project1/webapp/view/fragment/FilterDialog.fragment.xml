@@ -1,0 +1,27 @@
+<c:FragmentDefinition xmlns="sap.m"
+    xmlns:c="sap.ui.core">
+    <ViewSettingsDialog confirm="onApplyFilter">
+        <filterItems>
+            <ViewSettingsFilterItem text="{i18n>DocName}" key="DocName" items="{invoiceFilter>/filters}">
+                <items>
+                    <ViewSettingsItem text="{invoiceFilter>DocName}" key="{invoiceFilter>DocName}" />
+                </items>
+            </ViewSettingsFilterItem>
+            <ViewSettingsFilterItem text="{i18n>TipoFattura}" key="TipoFattura" items="{invoiceFilter>/filters}">
+                <items>
+                    <ViewSettingsItem text="{invoiceFilter>TipoFattura}" key="{invoiceFilter>TipoFattura}" />
+                </items>
+            </ViewSettingsFilterItem>
+            <ViewSettingsFilterItem text="{i18n>Fornitore}" key="Fornitore" items="{invoiceFilter>/filters}">
+                <items>
+                    <ViewSettingsItem text="{invoiceFilter>Fornitore}" key="{invoiceFilter>Fornitore}" />
+                </items>
+            </ViewSettingsFilterItem>
+            <ViewSettingsFilterItem text="{i18n>Importo}" key="Importo" items="{invoiceFilter>/filters}">
+                <items>
+                    <ViewSettingsItem text="{invoiceFilter>Importo}" key="{invoiceFilter>Importo}" />
+                </items>
+            </ViewSettingsFilterItem>
+        </filterItems>
+    </ViewSettingsDialog>
+</c:FragmentDefinition>
