@@ -1,5 +1,6 @@
 <mvc:View displayBlock="true" controllerName="project1.controller.View2" height="100%"
     xmlns="sap.uxap"
+    xmlns:t="sap.ui.table"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:f="sap.f"
     xmlns:m="sap.m"
@@ -13,7 +14,7 @@
             </m:Panel>
         </m:headerContent>
         <!-- Layout flessibile per gestire lo split -->
-        <f:FlexibleColumnLayout id="flexibleColumnLayout" layout="TwoColumnsMidExpanded">
+        <f:FlexibleColumnLayout id="flexibleColumnLayout" layout="TwoColumnsBeginExpanded">
             <!-- Prima colonna: PDF Viewer -->
             <f:beginColumnPages>
                 <m:PDFViewer id="pdfViewerId" class="sapUiSmallMarginEnd" title="{invoice_new>/fileName}" height="100%" width="100%" source="{pdfModel>/Source}" isTrustedSource="true" loaded=".onPDFLoaded" error=".onError" />
@@ -98,15 +99,27 @@
                     </headerContent>
 
                     <sections>
-                        <ObjectPageSection>
+                        <ObjectPageSection >
                             <subSections>
+                                
                                 <ObjectPageSubSection>
                                     <blocks>
+                                         <!-- Extraction Confidence Range Filter -->
+                        <m:VBox id="confidenceRangeVBox" class="sapUiSmallMarginTop">
+                            <m:Label id="confidenceRangeLabel" text="Extraction Confidence Range:" class="sapUiTinyMarginBottom" />
+                              <m:IconTabBar id="confidenceFilter" applyContentPadding="false" backgroundDesign="Transparent" selectedKey="all" select=".onConfidenceFilterChange" headerMode="Inline">
+                                    <m:items>
+                                        <m:IconTabFilter id="confidenceLow" key="low" icon="sap-icon://down" text="0% - 51%" iconColor="Negative"/>
+                                        <m:IconTabFilter id="confidenceMedium" key="medium" icon="sap-icon://warning" text="51% - 80%" iconColor="Critical"/>
+                                        <m:IconTabFilter id="confidenceHigh" key="high" icon="sap-icon://up" text="80% - 100%" iconColor="Positive"/>
+                                        <m:IconTabFilter id="confidenceAll" key="all" text="All" />
+                                    </m:items>
+                                    <m:content>
+                                     
                                         <m:Table id="headerTable" items="{invoiceDetails>/HeaderFields}" class="sapUiResponsiveMargin" width="95%" inset="false">
                                             <m:headerToolbar>
                                                 <m:OverflowToolbar>
-                                                    <!-- Titolo della Tabella con il numero dei campi 
-                                        <m:Title text="{invoiceDetails>/headerText}" />-->
+                                                <m:Title text="{invoiceDetails>/headerText}" />
                                                 </m:OverflowToolbar>
                                             </m:headerToolbar>
                                             <m:columns>
@@ -116,7 +129,7 @@
                                                 <m:Column width="50%">
                                                     <m:Text text="{i18n>label}" />
                                                 </m:Column>
-                                                <m:Column width="50%">
+                                                <m:Column width="100%">
                                                     <m:Text text="{i18n>value}" />
                                                 </m:Column>
                                             </m:columns>
@@ -126,12 +139,68 @@
                                                         <m:FlexBox justifyContent="Center" alignItems="Start" width="50%" height="100%">
                                                             <m:Button id="stateBtn" text="" type="{invoiceDetails>State}" icon="none" class="rettangolareButton" />
                                                         </m:FlexBox>
-                                                        <m:Text text="{invoiceDetails>Label}" width="50%" />
-                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>KeyTab} === '02' ? false : true}" width="50%" change="onValueChange" />
+                                                        <m:Text text="{invoiceDetails>Label}" width="50%" class="sapUiMediumMarginEnd" />
+                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>KeyTab} === '02' ? false : true}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
                                                     </m:cells>
                                                 </m:ColumnListItem>
                                             </m:items>
                                         </m:Table>
+                                    </m:content>        
+                                </m:IconTabBar>
+                            </m:VBox>
+                                       
+                                    </blocks>
+                                </ObjectPageSubSection>
+                            </subSections>
+                        </ObjectPageSection>
+
+                        <!-- Sezione Line Items -->
+                        <ObjectPageSection id="lineItemsSection">
+                            <subSections>
+                                <ObjectPageSubSection id="lineItemsSubSection">
+                                    <blocks>
+                                        
+                                        <m:VBox id="lineItemsContainer" class="sapUiResponsiveMargin" width="95%">
+                                        <m:Title text="Line Items ({invoiceDetails>/LineItemsCount})" />
+                                        </m:VBox>
+                                        <!-- <t:TreeTable
+                                            id="TreeTableBasic"
+                                            rows="{path:'invoiceDetails>/LineItems', parameters: {arrayNames:['title']}}"
+                                            selectionMode="None"
+                                            enableSelectAll="false"
+                                            ariaLabelledBy="title">
+                                        <t:extension>
+                                            <m:OverflowToolbar style="Clear">
+                                               
+                                            </m:OverflowToolbar>
+                                        </t:extension>
+                                        <t:columns>
+                                            <t:Column width="13rem">
+                                                <m:Label text="Label"/>
+                                                <t:template>
+                                                    <m:Text text="{name}" wrapping="false" />
+                                                </t:template>
+                                            </t:Column>
+                                            <t:Column width="9rem">
+                                                <m:Label text="Value"/>
+                                                <t:template>
+                                                    <m:Text text="{name}" wrapping="false" />
+                                                </t:template>
+                                            </t:Column>
+                                            <t:Column width="11rem">
+                                                <m:Label text="Size"/>
+                                                <t:template>
+                                                    <m:Select
+                                                            items="{path: '/sizes', templateShareable: true}"
+                                                            selectedKey="{size}"
+                                                            visible="{= !!${size}}"
+                                                            forceSelection="false">
+                                                        <core:Item key="{key}" text="{value}"/>
+                                                    </m:Select>
+                                                </t:template>
+                                            </t:Column>
+                                        </t:columns>
+                                    </t:TreeTable> -->
                                     </blocks>
                                 </ObjectPageSubSection>
                             </subSections>

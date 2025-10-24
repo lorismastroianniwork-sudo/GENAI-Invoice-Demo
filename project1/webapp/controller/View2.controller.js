@@ -58,6 +58,29 @@ sap.ui.define([
                         KeyTab: "02"
                     };
                 });
+
+                // Creazione dinamica dell'array per LineItems
+                var lineItems = [];
+                if (invoice.extraction.lineItems && invoice.extraction.lineItems.length > 0) {
+                    lineItems = invoice.extraction.lineItems.map(function (lineItem, index) {
+                        // Estrai tutti i campi del line item
+                        var fields = Object.keys(lineItem).map(function (key) {
+                            var obj = lineItem[key];
+                            return {
+                                Label: obj.label || key,
+                                Value: obj.value || "",
+                                State: obj.confidence > 0.8 ? "Success" : obj.confidence < 0.51 ? "Reject" : "Critical"
+                            };
+                        });
+
+                        return {
+                            title: "Line Item " + (index + 1),
+                            expanded: false, // Inizialmente collassato
+                            fields: fields
+                        };
+                    });
+                }
+
                 this.getView().setModel(new JSONModel(invoice), "invoice_new");
 
                 var isRegister=this.getView().getModel("invoice_new").getProperty("status");
@@ -70,9 +93,12 @@ sap.ui.define([
                   //  this.getView().byId("inputDetails").setEnabled(true);
                 }
  
-                // Impostiamo l'array HeaderFields come nuovo modello
+                // Impostiamo l'array HeaderFields e LineItems come nuovo modello
                 this.getView().setModel(new JSONModel({
-                    HeaderFields: headerFields
+                    HeaderFields: headerFields,
+                    HeaderFieldsAll: headerFields, // Copia per il filtro
+                    LineItems: lineItems,
+                    LineItemsCount: lineItems.length
                 }), "invoiceDetails");
  
             } else {
@@ -93,6 +119,14 @@ sap.ui.define([
             JSON.parse(...) trasforma nuovamente la stringa in un nuovo oggetto.
             */
             this.oOriginalData = JSON.parse(JSON.stringify(oDetailsModel.getData()));
+
+            // Crea dinamicamente i Line Items per evitare problemi con flexEnabled
+            this._createLineItems(lineItems);
+
+            // Applica i colori ai bottoni del filtro confidence dopo il rendering
+           /*  setTimeout(() => {
+                this._applyConfidenceButtonColors();
+            }, 100); */
 
             
           /*  var base64PDF= "JVBERi0xLjMKMyAwIG9iago8PC9UeXBlIC9QYWdlCi9QYXJlbnQgMSAwIFIKL1Jlc291cmNlcyAyIDAgUgovQ29udGVudHMgNCAwIFI+PgplbmRvYmoKNCAwIG9iago8PC9GaWx0ZXIgL0ZsYXRlRGVjb2RlIC9MZW5ndGggMTk2Pj4Kc3RyZWFtCnichc9NC8IwDAbg+37Fe9TDujRt1203P6YoIii9y8ApE1ScguCvt05wIoo5JCSEh4QxDUgYi2vQd4hGEqwFEdwGuQtOkL4h0Fuut/CbTFqkKay1j+LW6IRhiHE+z5e92QS+6cLtvIHFE2ZIfoefWGMpKWSKOGGhkoYaFpcCg7osbtXxUGaQNiKOmNi06DfB+NNVKyzLbXW+1C8l+aMYRUISTJw2h3pmVNX7Ivv4REHqH59oIhErGO1nphFW36IF7/PDWmAKZW5kc3RyZWFtCmVuZG9iagoxIDAgb2JqCjw8L1R5cGUgL1BhZ2VzCi9LaWRzIFszIDAgUiBdCi9Db3VudCAxCi9NZWRpYUJveCBbMCAwIDU5NS4yOCA4NDEuODldCj4+CmVuZG9iago1IDAgb2JqCjw8L1R5cGUgL0ZvbnQKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZAovU3VidHlwZSAvVHlwZTEKL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcKPj4KZW5kb2JqCjYgMCBvYmoKPDwvVHlwZSAvRm9udAovQmFzZUZvbnQgL0hlbHZldGljYQovU3VidHlwZSAvVHlwZTEKL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcKPj4KZW5kb2JqCjcgMCBvYmoKPDwvVHlwZSAvRm9udAovQmFzZUZvbnQgL0hlbHZldGljYS1PYmxpcXVlCi9TdWJ0eXBlIC9UeXBlMQovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwo+PgplbmRvYmoKMiAwIG9iago8PAovUHJvY1NldCBbL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSV0KL0ZvbnQgPDwKL0YxIDUgMCBSCi9GMiA2IDAgUgovRjMgNyAwIFIKPj4KL1hPYmplY3QgPDwKPj4KPj4KZW5kb2JqCjggMCBvYmoKPDwKL1Byb2R1Y2VyIChQeUZQREYgMS43LjIgaHR0cDovL3B5ZnBkZi5nb29nbGVjb2RlLmNvbS8pCi9DcmVhdGlvbkRhdGUgKEQ6MjAyNTAyMTcxMzI1MzkpCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9UeXBlIC9DYXRhbG9nCi9QYWdlcyAxIDAgUgovT3BlbkFjdGlvbiBbMyAwIFIgL0ZpdEggbnVsbF0KL1BhZ2VMYXlvdXQgL09uZUNvbHVtbgo+PgplbmRvYmoKeHJlZgowIDEwCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDM1MyAwMDAwMCBuIAowMDAwMDAwNzQxIDAwMDAwIG4gCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA4NyAwMDAwMCBuIAowMDAwMDAwNDQwIDAwMDAwIG4gCjAwMDAwMDA1NDEgMDAwMDAgbiAKMDAwMDAwMDYzNyAwMDAwMCBuIAowMDAwMDAwODY1IDAwMDAwIG4gCjAwMDAwMDA5NzQgMDAwMDAgbiAKdHJhaWxlcgo8PAovU2l6ZSAxMAovUm9vdCA5IDAgUgovSW5mbyA4IDAgUgo+PgpzdGFydHhyZWYKMTA3NwolJUVPRgo="
@@ -210,6 +244,95 @@ sap.ui.define([
 
         onError: function(oEvent) {
             console.log(oEvent);
+        },
+
+        onConfidenceFilterChange: function(oEvent) {
+            var sSelectedKey = oEvent.getParameter("item").getKey();
+            var oModel = this.getView().getModel("invoiceDetails");
+            var aAllFields = oModel.getProperty("/HeaderFieldsAll");
+            var aFilteredFields = [];
+
+            // Filtra i campi in base alla confidence
+            if (sSelectedKey === "all") {
+                aFilteredFields = aAllFields;
+            } else {
+                aFilteredFields = aAllFields.filter(function(field) {
+                    if (sSelectedKey === "low") {
+                        return field.State === "Reject"; // confidence < 0.51
+                    } else if (sSelectedKey === "medium") {
+                        return field.State === "Critical"; // confidence 0.51 - 0.8
+                    } else if (sSelectedKey === "high") {
+                        return field.State === "Success"; // confidence > 0.8
+                    }
+                    return true;
+                });
+            }
+
+            // Aggiorna il modello con i campi filtrati
+            oModel.setProperty("/HeaderFields", aFilteredFields);
+        },
+
+        _createLineItems: function(lineItems) {
+            var oContainer = this.byId("lineItemsContainer");
+            oContainer.destroyItems(); // Pulisce eventuali items precedenti
+
+            var that = this;
+            lineItems.forEach(function(lineItem, index) {
+                // Crea un Panel espandibile per ogni line item
+                var oPanel = new sap.m.Panel({
+                    headerText: lineItem.title,
+                    expandable: true,
+                    expanded: false,
+                    width: "100%",
+                    content: []
+                });
+
+                // Crea la tabella per i campi del line item
+                var oTable = new sap.m.Table({
+                    width: "100%",
+                    columns: [
+                        new sap.m.Column({ width: "0.1%" }),
+                        new sap.m.Column({
+                            header: new sap.m.Text({ text: "Label" }),
+                            width: "50%"
+                        }),
+                        new sap.m.Column({
+                            header: new sap.m.Text({ text: "Value" }),
+                            width: "100%"
+                        })
+                    ]
+                });
+
+                // Aggiungi i campi alla tabella
+                lineItem.fields.forEach(function(field) {
+                    var oColumnListItem = new sap.m.ColumnListItem({
+                        cells: [
+                            new sap.m.FlexBox({
+                                justifyContent: "Center",
+                                alignItems: "Start",
+                                width: "50%",
+                                items: [
+                                    new sap.m.Button({
+                                        text: "",
+                                        type: field.State,
+                                        icon: "none"
+                                    }).addStyleClass("rettangolareButton")
+                                ]
+                            }),
+                            new sap.m.Text({ text: field.Label, width: "50%" }),
+                            new sap.m.Input({ 
+                                value: field.Value, 
+                                editable: false, 
+                                width: "100%" 
+                            })
+                        ]
+                    });
+                    oTable.addItem(oColumnListItem);
+                });
+
+                oPanel.addContent(oTable);
+                oContainer.addItem(oPanel);
+            });
         },
 
     });

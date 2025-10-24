@@ -45,3 +45,40 @@
 .sapUxAPObjectPageSection{
     margin-top: 0rem !important;
 }
+
+/* Aumenta dimensione font nella tabella header */
+#headerTable .sapMText,
+#headerTable .sapMInputBaseInner {
+    font-size: 1rem !important;
+}
+
+#headerTable .sapMColumnListItem .sapMText {
+    font-weight: 500;
+}
+
+/* Stile per i Panel dei Line Items */
+#lineItemsContainer .sapMPanel {
+    margin-bottom: 0.5rem;
+}
+
+#lineItemsContainer .sapMPanelHdr {
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+#lineItemsContainer .sapMText,
+#lineItemsContainer .sapMInputBaseInner {
+    font-size: 0.95rem;
+}
+
+.sapMTB {
+    padding: 0 !important;
+    padding-left: 0 !important;
+}
+
+
+
+
+
+
+
