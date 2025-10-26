@@ -19,6 +19,15 @@ sap.ui.define([
             // set the device model
             this.setModel(models.createDeviceModel(), "device");
 
+             //logo
+            const oRootPath = jQuery.sap.getModulePath("project1"); // your resource root
+
+            const oImageModel = new sap.ui.model.json.JSONModel({
+                path: oRootPath
+            });
+            this.setModel(oImageModel, "rootModel");
+
+
             // enable routing
             this.getRouter().initialize();
         }
