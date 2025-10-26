@@ -49,14 +49,14 @@ sap.ui.define([
             }
 
             // Ottieni le tabelle
-            /*    var tableToRegister = this.byId("tableToRegister");
+               var tableToRegister = this.byId("tableToRegister");
    
-               this.formatFilter(tableToRegister);
+               //this.formatFilter(tableToRegister);
                var oBindingToRegister = tableToRegister.getBinding("items");
    
                // Crea i filtri per la tabella "Da registrare"
                var aFiltersToRegister = [
-                   new Filter("CodiceStato", FilterOperator.EQ, "01")
+                   new Filter("status", FilterOperator.EQ, "DONE")
                ];
                oBindingToRegister.filter(aFiltersToRegister);
    
@@ -65,12 +65,12 @@ sap.ui.define([
                var oBindingRegistered = tableRegistered.getBinding("items");
    
                var aFiltersRegistered = [
-                   new Filter("CodiceStato", FilterOperator.EQ, "02")
+                   new Filter("status", FilterOperator.EQ, "CONFIRMED")
                ];
                oBindingRegistered.filter(aFiltersRegistered);
    
                // Imposta la tab selezionata
-               this.getView().byId("idIconTabBar").setSelectedKey("01"); */
+               this.getView().byId("idIconTabBar").setSelectedKey("DONE");
         },
 
 
@@ -124,15 +124,15 @@ sap.ui.define([
             var aFilters = [];
 
             // Applica il filtro in base alla scheda selezionata
-            if (sKey === "01") {
+            if (sKey === "DONE") {
                 var oTable = this.byId("tableToRegister");
                 var oBinding = oTable.getBinding("items");
 
-                aFilters.push(new Filter("CodiceStato", FilterOperator.EQ, "01"));
-            } else if (sKey === "02") {
+                aFilters.push(new Filter("status", FilterOperator.EQ, "DONE"));
+            } else if (sKey === "CONFIRMED") {
                 var oTable = this.byId("tableRegistered");
                 var oBinding = oTable.getBinding("items");
-                aFilters.push(new Filter("CodiceStato", FilterOperator.EQ, "02"));
+                aFilters.push(new Filter("status", FilterOperator.EQ, "CONFIRMED"));
 
             }
             // Applica il filtro alla binding della tabella
@@ -237,7 +237,7 @@ sap.ui.define([
         onApplySort: function (oEvent) {
             this._sortDialog = null;
             var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
-            if (selectedTab === "01") {
+            if (selectedTab === "DONE") {
                 var oTable = this.byId("tableToRegister");
             } else {
                 var oTable = this.byId("tableRegistered");
@@ -269,7 +269,7 @@ sap.ui.define([
 
             // Filtra i dati in base alla tab attiva
             var aFilteredInvoices = aInvoices.filter(function (oInvoice) {
-                return oInvoice.CodiceStato === sSelectedKey; // Mostra solo le fatture corrispondenti alla tab attiva
+                return oInvoice.status === sSelectedKey; // Mostra solo le fatture corrispondenti alla tab attiva
             });
 
             // Aggiorna il modello dei filtri con i dati filtrati
@@ -302,7 +302,7 @@ sap.ui.define([
 
             // Filtra i dati in base alla tab attiva
             var aFilteredInvoices = aInvoices.filter(function (oInvoice) {
-                return oInvoice.CodiceStato === sSelectedKey; // Mostra solo le fatture corrispondenti alla tab attiva
+                return oInvoice.status === sSelectedKey; // Mostra solo le fatture corrispondenti alla tab attiva
             });
 
             // Aggiorna il modello dei filtri con i dati filtrati
@@ -342,7 +342,7 @@ sap.ui.define([
         onApplyFilter: function (oEvent) {
 
             var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
-            if (selectedTab === "01") {
+            if (selectedTab === "DONE") {
                 var oTable = this.byId("tableToRegister");
             } else {
                 var oTable = this.byId("tableRegistered");
@@ -355,7 +355,7 @@ sap.ui.define([
             mParams.filterItems.forEach(function (oItem) {
                 var aSplit = oItem.getKey();
                 var oFilter = new Filter(filterName, FilterOperator.EQ, aSplit);
-                var oFilterTable = new Filter("CodiceStato", FilterOperator.EQ, selectedTab);
+                var oFilterTable = new Filter("status", FilterOperator.EQ, selectedTab);
                 aFilters.push(oFilter, oFilterTable);
             });
 
@@ -367,7 +367,7 @@ sap.ui.define([
         onReset: function () {
             var oView = this.getView();
             var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
-            if (selectedTab === "01") {
+            if (selectedTab === "DONE") {
                 var oTable = this.byId("tableToRegister");
             } else {
                 var oTable = this.byId("tableRegistered");
@@ -394,7 +394,7 @@ sap.ui.define([
 
         onDelete: function () {
             var selectedTab = this.getView().byId("idIconTabBar").getSelectedKey();
-            if (selectedTab === "01") {
+            if (selectedTab === "DONE") {
                 var oTable = this.byId("tableToRegister");
             } else {
                 var oTable = this.byId("tableRegistered");
@@ -413,19 +413,20 @@ sap.ui.define([
             MessageBox.confirm(this.i18n.getText("deleteMultiple"), {
                 title: this.i18n.getText("Eliminazione"),
                 actions: [MessageBox.Action.YES, MessageBox.Action.NO],
-                onClose: function (oAction) {
+                onClose: async function (oAction) {
                     if (oAction === MessageBox.Action.YES) {
                         // Ottieni gli indici e rimuovi gli elementi
                         let aIndices = aSelectedItems.map(item =>
                             parseInt(item.getBindingContext("invoice").getPath().split("/").pop())
                         ).sort((a, b) => b - a); // Ordine inverso per evitare problemi
-
-                        aIndices.forEach(index => aInvoices.splice(index, 1));
+                        var aJobsId= [];
+                        aIndices.forEach(index => aJobsId.push(aInvoices[index].id));
 
                         // Aggiorna il modello e svuota la selezione
-                        oModel.setProperty("/Invoices", aInvoices);
+                        await this.deleteDocumentJobs(aJobsId);
                         oTable.removeSelections();
                         MessageBox.success(this.i18n.getText("deleteSuccess"));
+                        this._onRouteMatched();
                     }
                 }.bind(this)
             });
@@ -442,8 +443,8 @@ sap.ui.define([
                 deleteBtn.setEnabled(true);
 
             } else { */
-                postBtn.setEnabled(false);
-                deleteBtn.setEnabled(false);
+                //postBtn.setEnabled(false);
+                deleteBtn.setEnabled(true);
 
             //}
         },
@@ -547,7 +548,7 @@ sap.ui.define([
                         aSelectedItems.forEach(function (oItem) {
                             var oContext = oItem.getBindingContext("invoice");
                             var oData = oContext.getObject();
-                            oData.CodiceStato = "02";
+                            oData.status = "CONFIRMED";
                             oData.StatoFattura = "Registered";
                             var today = new Date();
                             var formattedDate = today.toISOString().split("T")[0];
@@ -568,6 +569,34 @@ sap.ui.define([
                 }.bind(this)
             });
         },
+
+        onSearch: function (oEvent) {
+            // Ottieni il valore di ricerca
+            var sQuery = oEvent.getParameter("query") || oEvent.getParameter("newValue");
+            
+            // Ottieni il binding degli items della tabella
+            var oTable = this.byId("tableToRegister");
+            var oBinding = oTable.getBinding("items");
+            
+            // Crea i filtri per cercare in tutte le colonne
+            var aFilters = [];
+            
+            if (sQuery && sQuery.length > 0) {
+                // Cerca in tutti i campi della fattura
+                aFilters.push(new Filter({
+                    filters: [
+                        new Filter("fileName", FilterOperator.Contains, sQuery),
+                        new Filter("status", FilterOperator.Contains, sQuery),
+                        new Filter("documentType", FilterOperator.Contains, sQuery),
+                        new Filter("created", FilterOperator.Contains, sQuery)
+                    ],
+                    and: false // OR tra i filtri (almeno uno deve corrispondere)
+                }));
+            }
+            
+            // Applica i filtri al binding
+            oBinding.filter(aFilters);
+        }
 
 
 

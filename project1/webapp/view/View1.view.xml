@@ -20,12 +20,13 @@
 
             <IconTabBar id="idIconTabBar" select=".onFilterSelect" headerMode="Inline" applyContentPadding="false" backgroundDesign="Transparent">
                 <items>
-                    <IconTabFilter text="{i18n>tabToRegister}" key="01" icon="sap-icon://create-form">
+                    <IconTabFilter text="{i18n>tabToRegister}" key="DONE" icon="sap-icon://create-form">
                         <!-- Tab Da Registrare -->
                         <Table id="tableToRegister" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices'}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="MultiSelect" selectionChange="onSelectionChange">
                             <headerToolbar>
                                 <OverflowToolbar>
                                     <ToolbarSpacer/>
+                                    <SearchField id="searchField" width="20rem" placeholder="{i18n>search}" search="onSearch" />
                                     <Button press="onPressAdd" icon="sap-icon://add" tooltip="{i18n>add}" id="addBtn" />
                                     <!-- <Button text="{i18n>post}" press="onPressPost" id="postBtn" enabled="false" type="Emphasized"/> -->
                                     <Button text="{i18n>delete}" press="onDelete" id="deleteBtn" enabled="false" type="Emphasized"/>
@@ -70,50 +71,39 @@
                         </Table>
                     </IconTabFilter>
 
-                    <IconTabFilter text="{i18n>tabRegistered}" key="02" icon="sap-icon://verified">
+                    <IconTabFilter text="{i18n>tabRegistered}" key="CONFIRMED" icon="sap-icon://verified">
                         <!-- Tab Registrata -->
                         <Table id="tableRegistered" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices'}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="None" selectionChange="onSelectionChange">
                             <headerToolbar>
                                 <OverflowToolbar>
                                     <ToolbarSpacer/>
-                                    <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSortRegistered"/>
+                                    <!-- <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSortRegistered"/>
                                     <OverflowToolbarButton icon="sap-icon://filter" tooltip="{i18n>filter}" text="{i18n>filter}" press="onFilterRegistered"/>
-                                    <Button text="{i18n>reset}" press="onReset" id="resetBtn2"/>
+                                    <Button text="{i18n>reset}" press="onReset" id="resetBtn2"/> -->
                                 </OverflowToolbar>
                             </headerToolbar>
                             <columns>
-                                <Column>
+                                 <Column width="12em">
                                     <Text text="{i18n>documentName}"/>
                                 </Column>
-                                <Column>
+                                <Column width="12em">
                                     <Text text="{i18n>invoiceStatus}"/>
                                 </Column>
-                                <Column>
+                                <Column width="12rem" demandPopin="true">
                                     <Text text="{i18n>invoiceType}"/>
                                 </Column>
-                                <Column>
-                                    <Text text="{i18n>supplier}"/>
-                                </Column>
-                                <Column>
-                                    <Text text="{i18n>amount}"/>
-                                </Column>
-                                <Column>
-                                    <Text text="{i18n>data}"/>
-                                </Column>
-                                <Column>
-                                    <Text text="{i18n>ndocument}"/>
+                                <Column width="12rem" demandPopin="true">
+                                    <Text text="{i18n>uploadDate}"/>
                                 </Column>
                             </columns>
                             <items>
                                 <ColumnListItem vAlign="Middle" type="Navigation" press="onRowSelect">
                                     <cells>
-                                        <Text text="{invoice>DocName}"/>
-                                        <Text text="{invoice>StatoFattura}"/>
-                                        <Text text="{invoice>TipoFattura}"/>
-                                        <Text text="{invoice>Fornitore}"/>
-                                        <Text text="{invoice>Importo}"/>
-                                        <Text text="{invoice>DataRegistrazione}"/>
-                                        <Text text="{invoice>NumeroDocumentoSAP}"/>
+                                        <Text text="{invoice>fileName}"/>
+                                        <Text text="{invoice>status}"/>
+                                        <Text text="{invoice>documentType}"/>
+                                        <Text text="{parts: [{path: 'invoice>created'}, {value: 'dd-MM-yyyy HH:mm'}],
+                                            formatter: '.formatter.formatDate'}"/>
                                     </cells>
                                 </ColumnListItem>
                             </items>

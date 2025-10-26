@@ -182,31 +182,37 @@ sap.ui.define([
             oBinding.sort(oSorter);
         },
 
-        onSave: function () {
-            var oModelInvoice = this.getView().getModel("invoice"); // Modello invoice
+        onSave: async function () {
+            try{
+            var oModelInvoice = this.getView().getModel("invoice_new"); // Modello invoice
             var oModelDetails = this.getView().getModel("invoiceDetails"); // Modello invoiceDetails
 
-            var aData = oModelInvoice.getProperty("/Invoices"); // Ottieni tutte le fatture
             var invoiceDetailsData = oModelDetails.getProperty("/HeaderFields"); // Ottieni i dati modificati in invoiceDetails
 
             // Trova la fattura che corrisponde all'ID
-            var invoice = aData.find(item => item.ID === this.ID);
+            var invoice = oModelInvoice.getData();
 
             // Se la fattura è trovata, aggiorna i dati
             if (invoice) {
                 // Per ogni campo di HeaderFields, aggiorna il valore e lo stato
-                invoice.HeaderFields = invoice.HeaderFields || {}; // Inizializza HeaderFields se non esiste
+                /* invoice.HeaderFields = invoice.HeaderFields || {}; // Inizializza HeaderFields se non esiste
 
                 invoiceDetailsData.forEach(function (field) {
                     invoice.HeaderFields[field.Label] = [field.Value, field.State]; // [Value, State]
-                });
+                }); */
+
+                await this.confirmDocumentJobs(invoice.id);
 
                 // Aggiorna il modello "invoice" con i dati modificati
-                oModelInvoice.setProperty("/Invoices", aData);
-
                 sap.m.MessageToast.show(this.i18n.getText("changesSavedSuccessfully"));
-                this.getRouter().navTo("view1");
+                //this.getRouter().navTo("view1");
+                this._onRouteMatched();
             }
+        }catch(e){
+            console.log(e);
+        } finally{
+            BusyIndicator.hide();
+        }
         },
 
         onCancel: function () {

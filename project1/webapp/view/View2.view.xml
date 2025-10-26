@@ -118,7 +118,7 @@
                                                                             <m:Button id="stateBtn" text="" type="{invoiceDetails>State}" icon="none" class="rettangolareButton" />
                                                                         </m:FlexBox>
                                                                         <m:Text text="{invoiceDetails>Label}" width="50%" class="sapUiMediumMarginEnd" />
-                                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>/editMode} === true || (${invoiceDetails>KeyTab} !== '02')}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
+                                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>/editMode} === true || (${invoiceDetails>KeyTab} !== 'CONFIRMED')}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
                                                                     </m:cells>
                                                                 </m:ColumnListItem>
                                                             </m:items>
