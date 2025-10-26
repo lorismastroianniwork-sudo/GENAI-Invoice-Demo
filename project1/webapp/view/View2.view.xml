@@ -10,8 +10,8 @@
             <f:DynamicPageTitle>
                 <f:heading>
                     <m:HBox>
-                        <m:Image src="{rootModel>/path}/img/companyLogo.png" alt="{i18n>logoDescription}" class="tool-header-logo"/>
-                        <m:Title text="GenAI Demo Invoice"/>
+                        <m:Image src="{rootModel>/path}/img/companyLogo.png" alt="{i18n>logoDescription}" class="tool-header-logo sapUiTinyMarginEnd"/>
+                        <m:Title text="{i18n>title}"/>
                     </m:HBox>
                 </f:heading>
                 <f:navigationActions>
@@ -44,9 +44,9 @@
                         </headerTitle>
 
                         <headerContent>
-                            <m:HBox width="25%" justifyContent="SpaceAround" alignContent="End">
+                            <m:HBox width="100%" justifyContent="SpaceBetween" alignContent="End">
                                 <m:Avatar src="sap-icon://pdf-attachment" press="openPreview" />
-                                <m:Button text="{i18n>modifica}" type="Emphasized"/>
+                                <m:Button text="{i18n>modifica}" type="Emphasized" press="onEnableEdit"/>
                             </m:HBox>
                             <m:HBox width="100%" justifyContent="Start" visible="{= ${invoice_new>/status} === 'DONE' ? false : true}" class="sapUiTinyMarginBottom sapUiTinyMarginTop">
                                 <m:HBox width="25%">
@@ -118,7 +118,7 @@
                                                                             <m:Button id="stateBtn" text="" type="{invoiceDetails>State}" icon="none" class="rettangolareButton" />
                                                                         </m:FlexBox>
                                                                         <m:Text text="{invoiceDetails>Label}" width="50%" class="sapUiMediumMarginEnd" />
-                                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>KeyTab} === '02' ? false : true}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
+                                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>/editMode} === true || (${invoiceDetails>KeyTab} !== '02')}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
                                                                     </m:cells>
                                                                 </m:ColumnListItem>
                                                             </m:items>
@@ -135,8 +135,10 @@
                                 <subSections>
                                     <ObjectPageSubSection id="lineItemsSubSection">
                                         <blocks>
-                                            <m:Title text="Line Items ({invoiceDetails>/LineItemsCount})" /> 
-                                            <m:VBox id="lineItemsContainer" width="100%"/>
+                                            <m:VBox width="100%" >
+                                                <m:Title text="Line Items ({invoiceDetails>/LineItemsCount})" /> 
+                                                <m:VBox id="lineItemsContainer" width="100%"/>
+                                            </m:VBox>
                                         </blocks>
                                     </ObjectPageSubSection>
                                 </subSections>

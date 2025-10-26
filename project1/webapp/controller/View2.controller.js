@@ -98,15 +98,6 @@ sap.ui.define([
 
                     this.getView().setModel(new JSONModel(invoice), "invoice_new");
 
-                    var isRegister = this.getView().getModel("invoice_new").getProperty("status");
-
-                    if (isRegister === '02') {
-                        this.getPage().setShowFooter(this.getPage().getShowFooter());
-                    } else {
-                        this.getPage().setShowFooter(!this.getPage().getShowFooter());
-
-                    }
-
                     // Impostiamo l'array HeaderFields e LineItems come nuovo modello
                     this.getView().setModel(new JSONModel({
                         HeaderFields: headerFields,
@@ -223,6 +214,7 @@ sap.ui.define([
 
             oModel.setData(this.oOriginalData);
             sap.m.MessageToast.show(this.i18n.getText("changesCancelled"));
+            this.getPage().setShowFooter(this.getPage().getShowFooter());
             //  this.getRouter().navTo("view1");
         },
 
@@ -336,7 +328,12 @@ sap.ui.define([
                             new sap.m.Text({ text: field.Label, width: "50%" }),
                             new sap.m.Input({
                                 value: field.Value,
-                                editable: false,
+                                editable: {
+                                    path: 'invoiceDetails>/editMode',
+                                    formatter: function(editMode) {
+                                        return editMode === true;
+                                    }
+                                },
                                 width: "100%"
                             })
                         ]
@@ -348,6 +345,24 @@ sap.ui.define([
                 oContainer.addItem(oPanel);
             });
         },
+
+        onEnableEdit: function () {
+            //var isRegister = this.getView().getModel("invoice_new").getProperty("status");
+            this.getPage().setShowFooter(!this.getPage().getShowFooter());
+
+            // Ottieni il modello invoiceDetails
+            var oModel = this.getView().getModel("invoiceDetails");
+            
+            // Aggiungi una proprietà editMode al modello per gestire lo stato di editing
+            if (!oModel.getProperty("/editMode")) {
+                oModel.setProperty("/editMode", true);
+            } else {
+                oModel.setProperty("/editMode", !oModel.getProperty("/editMode"));
+            }
+            
+            // Aggiorna il binding di editable per tutti gli input
+            oModel.refresh(true);
+        }
 
     });
 });

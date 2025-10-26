@@ -434,18 +434,18 @@ sap.ui.define([
         onSelectionChange: function (oEvent) {
             const oTable = oEvent.getSource();
             const aSelectedItems = oTable.getSelectedContexts();
-            const postBtn = this.byId("postBtn");
+            //const postBtn = this.byId("postBtn");
             const deleteBtn = this.byId("deleteBtn");
 
-            if (aSelectedItems.length > 0) {
+            /* if (aSelectedItems.length > 0) {
                 postBtn.setEnabled(true);
                 deleteBtn.setEnabled(true);
 
-            } else {
+            } else { */
                 postBtn.setEnabled(false);
                 deleteBtn.setEnabled(false);
 
-            }
+            //}
         },
 
         onFileChange: function () {
