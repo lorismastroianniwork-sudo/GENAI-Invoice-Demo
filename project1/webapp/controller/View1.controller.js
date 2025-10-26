@@ -596,6 +596,34 @@ sap.ui.define([
             
             // Applica i filtri al binding
             oBinding.filter(aFilters);
+        },
+
+        onSearchReg: function (oEvent) {
+            // Ottieni il valore di ricerca
+            var sQuery = oEvent.getParameter("query") || oEvent.getParameter("newValue");
+            
+            // Ottieni il binding degli items della tabella
+            var oTable = this.byId("tableRegistered");
+            var oBinding = oTable.getBinding("items");
+            
+            // Crea i filtri per cercare in tutte le colonne
+            var aFilters = [];
+            
+            if (sQuery && sQuery.length > 0) {
+                // Cerca in tutti i campi della fattura
+                aFilters.push(new Filter({
+                    filters: [
+                        new Filter("fileName", FilterOperator.Contains, sQuery),
+                        new Filter("status", FilterOperator.Contains, sQuery),
+                        new Filter("documentType", FilterOperator.Contains, sQuery),
+                        new Filter("created", FilterOperator.Contains, sQuery)
+                    ],
+                    and: false // OR tra i filtri (almeno uno deve corrispondere)
+                }));
+            }
+            
+            // Applica i filtri al binding
+            oBinding.filter(aFilters);
         }
 
 

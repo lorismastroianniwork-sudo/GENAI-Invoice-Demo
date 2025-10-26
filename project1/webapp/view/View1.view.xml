@@ -77,6 +77,7 @@
                             <headerToolbar>
                                 <OverflowToolbar>
                                     <ToolbarSpacer/>
+                                    <SearchField id="searchFieldReg" width="20rem" placeholder="{i18n>search}" search="onSearchReg" />
                                     <!-- <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSortRegistered"/>
                                     <OverflowToolbarButton icon="sap-icon://filter" tooltip="{i18n>filter}" text="{i18n>filter}" press="onFilterRegistered"/>
                                     <Button text="{i18n>reset}" press="onReset" id="resetBtn2"/> -->
