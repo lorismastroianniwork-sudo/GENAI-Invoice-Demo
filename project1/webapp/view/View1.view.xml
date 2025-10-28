@@ -54,8 +54,7 @@
                                     <cells>
                                         <Text text="{invoice>fileName}"/>
                                         <ObjectStatus text="{path: 'invoice>status', formatter: '.formatter.formatInvoiceStatus'}" inverted="true" state="Warning" />
-                                        <Text text="{invoice>documentType}"/>
-
+                                        <Text text="{path: 'invoice>documentType', formatter: '.formatter.formatInvoiceType'}"/>
                                         <Text text="{parts: [{path: 'invoice>created'}, {value: 'dd-MM-yyyy HH:mm'}],
                                             formatter: '.formatter.formatDate'}"/>
                                         <!-- <Button text="{invoice>status}%" type="{invoice>status}" icon="{invoice>status}" class="buttonState"></Button> -->
@@ -71,9 +70,10 @@
                             <headerToolbar>
                                 <OverflowToolbar>
                                     <ToolbarSpacer/>
-                                    <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSortRegistered"/>
+                                    <SearchField id="searchFieldReg" width="20rem" placeholder="{i18n>search}" search="onSearchReg" />
+                                    <!-- <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSortRegistered"/>
                                     <OverflowToolbarButton icon="sap-icon://filter" tooltip="{i18n>filter}" text="{i18n>filter}" press="onFilterRegistered"/>
-                                    <Button text="{i18n>reset}" press="onReset" id="resetBtn2"/>
+                                    <Button text="{i18n>reset}" press="onReset" id="resetBtn2"/> -->
                                 </OverflowToolbar>
                             </headerToolbar>
                             <columns>
@@ -95,8 +95,7 @@
                                     <cells>
                                         <Text text="{invoice>fileName}"/>
                                         <ObjectStatus text="{path: 'invoice>status', formatter: '.formatter.formatInvoiceStatus'}" inverted="true" state="Success" />
-                                        <Text text="{invoice>documentType}"/>
-
+                                        <Text text="{path: 'invoice>documentType', formatter: '.formatter.formatInvoiceType'}"/>
                                         <Text text="{parts: [{path: 'invoice>created'}, {value: 'dd-MM-yyyy HH:mm'}],
                                             formatter: '.formatter.formatDate'}"/>
                                     </cells>

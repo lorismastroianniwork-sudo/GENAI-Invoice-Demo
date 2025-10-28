@@ -71,4 +71,47 @@
     font-size: 0.95rem;
 }
 
+/* .div.sapMObjStatus {
+    width: max-content !important;
+    height: auto;
+    border-radius: 4px !important;
+    text-align: center;
+}
+
+.div.sapMObjStatus span.sapMObjStatusText {
+    font-style: normal !important;
+    font-weight: 400 !important;
+    font-size: 14px !important;
+    line-height: 21px !important;
+    text-shadow: none !important;
+    padding: 0 !important;
+    background-color: transparent !important;
+}
+
+.sapMObjStatusNone {
+    background-color: rgba(92, 111, 130, 0.5) !important;
+    border: 1px solid #5C6F82 !important;
+}
+
+.sapMObjStatusWarning {
+    background-color: rgba(248, 182, 125, 0.5) !important;
+    border: 1px solid #F8B67D !important;
+}
+
+.sapMObjStatusWarningStrumentiFinanziari {
+    background-color: rgba(248, 182, 125, 0) !important;
+    border: 1px solid #F8B67D !important;
+} */
+
+.sapMListTblCell .sapMObjStatus.sapMObjStatusInverted .sapMObjStatusText {
+    width: max-content !important;
+}
+/* .sapMObjStatusWarning span.sapMObjStatusText,
+.sapMObjStatusSuccess span.sapMObjStatusText,
+.sapMObjStatusNone span.sapMObjStatusText,
+.sapMObjStatusError span.sapMObjStatusText {
+    color: #32363A !important;
+} */
+
+
 

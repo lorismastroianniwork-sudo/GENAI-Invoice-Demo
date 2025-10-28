@@ -51,6 +51,13 @@ sap.ui.define([
                 case "CONFIRMED": return "Registrata";
                 default: return "Da Registrare";
             }
+        },
+
+        formatInvoiceType: function (sStatus) {
+            switch (sStatus) {
+                case "invoice": return "Fattura";
+                default: return "N/A";
+            }
         }
 
 

@@ -624,6 +624,10 @@ sap.ui.define([
             
             // Applica i filtri al binding
             oBinding.filter(aFilters);
+            if(!sQuery){
+                this.onFilterSelect(null, "DONE");
+            }
+            
         },
 
         onSearchReg: function (oEvent) {
@@ -652,6 +656,9 @@ sap.ui.define([
             
             // Applica i filtri al binding
             oBinding.filter(aFilters);
+            if(!sQuery){
+                this.onFilterSelect(null, "CONFIRMED");
+            }
         }
 
 
