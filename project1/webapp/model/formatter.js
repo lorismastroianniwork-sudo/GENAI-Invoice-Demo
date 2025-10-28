@@ -2,7 +2,7 @@ sap.ui.define([
     "sap/ui/core/library",
     "sap/ui/core/format/DateFormat",
 
-], function (coreLibrary,DateFormat) {
+], function (coreLibrary, DateFormat) {
     "use strict";
 
     const { ValueState } = coreLibrary;
@@ -32,7 +32,7 @@ sap.ui.define([
         formatDate: function (oDate, sPattern) {
             var dateFormat = DateFormat.getDateInstance({ pattern: sPattern });
             if (oDate) {
-                
+
                 if (typeof oDate !== 'string') {
                     return dateFormat.format(oDate);
                 }
@@ -43,6 +43,15 @@ sap.ui.define([
                 return '';
             }
         },
+
+        formatInvoiceStatus: function (sStatus) {
+            switch (sStatus) {
+                case "DONE": return "Da Registrare";
+                case "PENDING": return "In Elaborazione";
+                case "CONFIRMED": return "Registrata";
+                default: return "Da Registrare";
+            }
+        }
 
 
 

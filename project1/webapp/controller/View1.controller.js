@@ -13,9 +13,11 @@ sap.ui.define([
 ], (BaseController, formatter, JSONModel, Filter, FilterOperator, Sorter, Fragment, MessageBox, MessageToast, BusyIndicator) => {
     "use strict";
 
+    var that;
     return BaseController.extend("project1.controller.View1", {
         formatter: formatter,
 
+        
 
         onInit() {
             BusyIndicator.show(0);
@@ -25,7 +27,7 @@ sap.ui.define([
             /*  this.getView().setModel(new JSONModel({
                  filters: []
              }), "invoiceFilter"); */
-
+            that = this;
             this._oRouter = sap.ui.core.UIComponent.getRouterFor(this);
             this._oRouter.getRoute("view1").attachMatched(this._onRouteMatched, this);
 
@@ -501,6 +503,8 @@ sap.ui.define([
         },
 
         handleUploadPress: function () {
+            
+            var that = this;
             var oFileUploader = this.byId("fileUploader");
             var oUploadButton = this.byId("uploadButton");
             var sFileName = oFileUploader.getValue();
@@ -508,7 +512,6 @@ sap.ui.define([
             if (!sFileName) {
                 MessageToast.show(this.i18n.getText("uploadFileSelectError"));
                 return;
-
             }
 
             var sFileExtension = sFileName.split('.').pop().toLowerCase();
@@ -517,14 +520,35 @@ sap.ui.define([
                 return;
             }
 
-            oFileUploader.checkFileReadable().then(function () {
-                oFileUploader.upload();
-            }, function (error) {
-
-                MessageToast.show(this.i18n.getText("fileNotReadable"));
-            }).then(function () {
+            oFileUploader.checkFileReadable().then(async function () {
+                // Ottieni il file dal FileUploader
+                var oFile = oFileUploader.oFileUpload.files[0];
+                
+                if (!oFile) {
+                    MessageToast.show(that.i18n.getText("uploadFileSelectError"));
+                    return;
+                }
+                BusyIndicator.show(0);
+                // Chiama la funzione di upload del BaseController
+                return await that.uploadDocumentJobs(oFile);
+            }).then(async function (oResponse) {
+                // Upload completato con successo
+                MessageToast.show(that.i18n.getText("uploadSuccess") || "File caricato con successo");
+                
+                // Pulisci il file uploader
                 oFileUploader.clear();
                 oUploadButton.setEnabled(false);
+                
+                // Chiudi il dialog
+                that.onPressClose();
+                await that._onRouteMatched();
+                // Ricarica la lista delle fatture
+                //that.onFilterSelect(null, that.getView().byId("idIconTabBar").getSelectedKey());
+                BusyIndicator.hide();
+            }).catch(function (error) {
+                MessageToast.show(that.i18n.getText("fileNotReadable") || "Errore durante la lettura del file");
+                console.error("Upload error:", error);
+                BusyIndicator.hide();
             });
         },
 
@@ -560,6 +584,10 @@ sap.ui.define([
 
                         oTable.removeSelections();
                         oModel.refresh(true);
+                        
+                        // Riapplica i filtri per aggiornare entrambe le tabelle
+                       
+                        
                         if (aDocumentNumbers.length > 0) {
                             MessageBox.success(this.i18n.getText("savedMessage", [aDocumentNumbers.join(", ")]));
                         } else {

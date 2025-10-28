@@ -326,6 +326,75 @@ sap.ui.define([
 
             },
 
+            uploadDocumentJobs: function (oFile) {
+                var that = this;
+
+                // Costruisci l'URL del servizio
+                var optionsPayload = {
+                    documentType: "custom",
+                    schemaName: "invoice_schema",
+                    clientId: "default"
+                };
+
+                var formData = new FormData();
+                formData.append("file", oFile);
+                formData.append("options", JSON.stringify(optionsPayload));
+
+                var appId = this.getOwnerComponent().getManifestEntry("/sap.app/id");
+                var appPath = appId.replaceAll(".", "/");
+                var appModulePath = jQuery.sap.getModulePath(appPath);
+                var sServiceUrl = appModulePath + "/document-information-extraction/v1/document/jobs";
+               
+
+                return new Promise(function (resolve, reject) {
+                    $.ajax({
+                        url: sServiceUrl,
+                        type: "POST",
+                        headers: {
+                            "Accept": "application/json"
+                        },
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (oData, textStatus, jqXHR) {
+                            //BusyIndicator.hide();
+
+                            // Log della risposta per debug
+                            console.log("Document uploaded successfully:", oData);
+
+                            // Mostra messaggio di successo
+                            //MessageToast.show("Upload completato con successo");
+
+                            resolve(oData);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            //BusyIndicator.hide();
+
+                            var sErrorMessage = "Errore durante l'upload del documento";
+
+                            // Estrai il messaggio di errore dettagliato se disponibile
+                            if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
+                                sErrorMessage = jqXHR.responseJSON.error.message || sErrorMessage;
+                            }
+
+                            console.log("Error uploading document:", {
+                                status: jqXHR.status,
+                                statusText: jqXHR.statusText,
+                                response: jqXHR.responseText,
+                                error: errorThrown
+                            });
+
+                            MessageBox.error(sErrorMessage);
+                            reject({
+                                status: jqXHR.status,
+                                message: sErrorMessage,
+                                details: jqXHR.responseText
+                            });
+                        }
+                    });
+                });
+
+            },
 
         });
     });
