@@ -21,12 +21,6 @@ sap.ui.define([
 
         onInit() {
             BusyIndicator.show(0);
-            /*  var oModel = new JSONModel(sap.ui.require.toUrl("project1/model/Invoice.json"));
-             this.getView().setModel(oModel); */
-
-            /*  this.getView().setModel(new JSONModel({
-                 filters: []
-             }), "invoiceFilter"); */
             that = this;
             this._oRouter = sap.ui.core.UIComponent.getRouterFor(this);
             this._oRouter.getRoute("view1").attachMatched(this._onRouteMatched, this);
@@ -58,7 +52,7 @@ sap.ui.define([
    
                // Crea i filtri per la tabella "Da registrare"
                var aFiltersToRegister = [
-                   new Filter("status", FilterOperator.EQ, "DONE")
+                   new Filter("status", FilterOperator.NE, "CONFIRMED")
                ];
                oBindingToRegister.filter(aFiltersToRegister);
    
@@ -130,7 +124,7 @@ sap.ui.define([
                 var oTable = this.byId("tableToRegister");
                 var oBinding = oTable.getBinding("items");
 
-                aFilters.push(new Filter("status", FilterOperator.EQ, "DONE"));
+                aFilters.push(new Filter("status", FilterOperator.NE, "CONFIRMED"));
             } else if (sKey === "CONFIRMED") {
                 var oTable = this.byId("tableRegistered");
                 var oBinding = oTable.getBinding("items");

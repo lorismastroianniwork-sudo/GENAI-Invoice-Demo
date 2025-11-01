@@ -264,6 +264,67 @@ sap.ui.define([
                 });
             },
 
+            modifyDocumentJobs: function (sJobId, oPayload) {
+                var that = this;
+
+                // Costruisci l'URL del servizio per la conferma con i dati modificati
+                var appId = this.getOwnerComponent().getManifestEntry("/sap.app/id");
+                var appPath = appId.replaceAll(".", "/");
+                var appModulePath = jQuery.sap.getModulePath(appPath);
+                var sServiceUrl = appModulePath + "/document-information-extraction/v1/document/jobs";
+                if (sJobId) {
+                    sServiceUrl += "/" + sJobId;
+                }
+
+                return new Promise(function (resolve, reject) {
+                    $.ajax({
+                        url: sServiceUrl,
+                        type: "POST",
+                        headers: {
+                            "Accept": "application/json",
+                            "Content-Type": "application/json"
+                        },
+                        data: JSON.stringify(oPayload),
+                        success: function (oData, textStatus, jqXHR) {
+                            //BusyIndicator.hide();
+
+                            // Log della risposta per debug
+                            console.log("Document Jobs modified successfully:", oData);
+
+                            // Mostra messaggio di successo
+                            //MessageToast.show("Jobs modificati con successo");
+
+                            resolve(oData);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            //BusyIndicator.hide();
+
+                            var sErrorMessage = "Errore durante la modifica dei jobs";
+
+                            // Estrai il messaggio di errore dettagliato se disponibile
+                            if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
+                                sErrorMessage = jqXHR.responseJSON.error.message || sErrorMessage;
+                            }
+
+                            console.log("Error modifying document jobs:", {
+                                status: jqXHR.status,
+                                statusText: jqXHR.statusText,
+                                response: jqXHR.responseText,
+                                error: errorThrown
+                            });
+
+                            MessageBox.error(sErrorMessage);
+                            reject({
+                                status: jqXHR.status,
+                                message: sErrorMessage,
+                                details: jqXHR.responseText
+                            });
+                        }
+                    });
+                });
+
+            },
+
             confirmDocumentJobs: function (sJobId) {
                 var that = this;
 

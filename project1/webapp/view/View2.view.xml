@@ -46,23 +46,28 @@
                         <headerContent>
                             <m:HBox width="100%" justifyContent="SpaceBetween" alignContent="End">
                                 <m:Avatar src="sap-icon://pdf-attachment" press="openPreview" />
-                                <m:Button text="{i18n>modifica}" type="Emphasized" press="onEnableEdit"/>
+                                <m:HBox justifyContent="SpaceBetween">
+                                <m:Button text="{i18n>modifica}" type="Emphasized" press="onEnableEdit" class="sapUiTinyMarginEnd" visible="{= ${invoice_new>/status} === 'DONE'}"/>
+                                <m:Button text="{i18n>Registra}" type="Emphasized" press="onConfirm" visible="{= ${invoice_new>/status} === 'DONE'}"/>
+                                </m:HBox>
                             </m:HBox>
                             <m:HBox width="100%" justifyContent="Start" visible="{= ${invoice_new>/status} === 'DONE' ? false : true}" class="sapUiTinyMarginBottom sapUiTinyMarginTop">
-                                <m:HBox width="25%">
+                                <m:HBox width="100%">
                                     <m:Label text="{i18n>data}:" class="sapUiTinyMarginEnd" />
-                                    <m:Text text="{invoice_new>/created}" class="boldText" />
+                                    <!-- <m:Text text="{invoice_new>/created}" class="boldText" /> -->
+                                    <m:Text text="{parts: [{path: 'invoice>created'}, {value: 'dd-MM-yyyy HH:mm'}],
+                                            formatter: '.formatter.formatDate'}"/>
                                 </m:HBox>
-                                <m:HBox width="25%">
+                                <!-- <m:HBox width="25%">
                                     <m:Label text="{i18n>ndocument}:" class="sapUiTinyMarginEnd sapUiTinyMarginStart" />
                                     <m:Text text="{invoice_new>/0/NumeroDocumentoSAP}" class="boldText" />
-                                </m:HBox>
+                                </m:HBox> -->
                             </m:HBox>
 
                             <m:HBox width="100%" justifyContent="SpaceBetween">
                                 <m:HBox width="50%">
                                     <m:Label text="{i18n>invoiceType}:" class="sapUiTinyMarginEnd" />
-                                    <m:Text text="{invoice_new>/documentType}" class="boldText" />
+                                    <m:Text text="{path: 'invoice_new>/documentType', formatter: '.formatter.formatInvoiceType'}" class="boldText" />
                                 </m:HBox>
                                 <!--  <m:HBox width="25%">
                                         <m:Label text="{i18n>supplier}:" class="sapUiTinyMarginEnd" />
@@ -74,7 +79,7 @@
                                     </m:HBox> -->
                                 <m:HBox width="50%">
                                     <m:Label text="{i18n>invoiceStatus}:" class="sapUiTinyMarginEnd" />
-                                    <m:Text text="{invoice_new>/status}" class="boldText" />
+                                    <m:Text text="{path: 'invoice_new>/status', formatter: '.formatter.formatInvoiceStatus'}" class="boldText" />
                                 </m:HBox>
                             </m:HBox>
                         </headerContent>
@@ -118,7 +123,7 @@
                                                                             <m:Button id="stateBtn" text="" type="{invoiceDetails>State}" icon="none" class="rettangolareButton" />
                                                                         </m:FlexBox>
                                                                         <m:Text text="{invoiceDetails>Label}" width="50%" class="sapUiMediumMarginEnd" />
-                                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{= ${invoiceDetails>/editMode} === true || (${invoiceDetails>KeyTab} !== 'CONFIRMED')}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
+                                                                        <m:Input id="inputDetails" value="{invoiceDetails>Value}" editable="{invoiceDetails>/editMode}" width="100%" change="onValueChange" class="sapUiSmallMarginEnd" />
                                                                     </m:cells>
                                                                 </m:ColumnListItem>
                                                             </m:items>

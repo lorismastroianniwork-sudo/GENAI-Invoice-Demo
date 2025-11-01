@@ -71,6 +71,10 @@
     font-size: 0.95rem;
 }
 
+.sapMTB {
+    padding-left: 0% !important;
+}
+
 /* .div.sapMObjStatus {
     width: max-content !important;
     height: auto;

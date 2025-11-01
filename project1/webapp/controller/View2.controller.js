@@ -5,9 +5,10 @@ sap.ui.define([
     "sap/ui/model/FilterOperator",
     "sap/ui/model/Sorter",
     "sap/ui/model/json/JSONModel",
-    "sap/ui/core/BusyIndicator"
+    "sap/ui/core/BusyIndicator",
+      "sap/m/MessageBox",
 
-], (BaseController, formatter, Filter, FilterOperator, Sorter, JSONModel, BusyIndicator) => {
+], (BaseController, formatter, Filter, FilterOperator, Sorter, JSONModel, BusyIndicator,MessageBox) => {
     "use strict";
 
     return BaseController.extend("project1.controller.View2", {
@@ -25,12 +26,15 @@ sap.ui.define([
         },
 
         _onRouteMatched: async function (oEvent) {
+            var sJobId = oEvent.getParameter('arguments')['?query'].ID;
+            this.callData(sJobId);
+        },
+
+        callData: async function (sJobId) {
             try {
 
                 this.i18n = this.getView().getModel("i18n").getResourceBundle();
-                var arrayInvoices = []
-
-                var sJobId = oEvent.getParameter('arguments')['?query'].ID;
+                var arrayInvoices = [];
 
                 var invoice = await this.getDocumentJobs(sJobId, false);
 
@@ -103,7 +107,8 @@ sap.ui.define([
                         HeaderFields: headerFields,
                         HeaderFieldsAll: headerFields, // Copia per il filtro
                         LineItems: lineItems,
-                        LineItemsCount: lineItems.length
+                        LineItemsCount: lineItems.length,
+                        editMode: false // Di default non editabile
                     }), "invoiceDetails");
 
                 } else {
@@ -183,44 +188,153 @@ sap.ui.define([
         },
 
         onSave: async function () {
-            try{
-            var oModelInvoice = this.getView().getModel("invoice_new"); // Modello invoice
-            var oModelDetails = this.getView().getModel("invoiceDetails"); // Modello invoiceDetails
+            try {
+                BusyIndicator.show(0);
+                var oModelInvoice = this.getView().getModel("invoice_new"); // Modello invoice
+                var oModelDetails = this.getView().getModel("invoiceDetails"); // Modello invoiceDetails
 
-            var invoiceDetailsData = oModelDetails.getProperty("/HeaderFields"); // Ottieni i dati modificati in invoiceDetails
+                var headerFieldsData = oModelDetails.getProperty("/HeaderFields"); // Header fields modificati
+                var lineItemsData = oModelDetails.getProperty("/LineItems"); // Line items modificati
 
-            // Trova la fattura che corrisponde all'ID
-            var invoice = oModelInvoice.getData();
+                // Trova la fattura che corrisponde all'ID
+                var invoice = oModelInvoice.getData();
 
-            // Se la fattura è trovata, aggiorna i dati
-            if (invoice) {
-                // Per ogni campo di HeaderFields, aggiorna il valore e lo stato
-                /* invoice.HeaderFields = invoice.HeaderFields || {}; // Inizializza HeaderFields se non esiste
+                // Se la fattura è trovata, prepara il payload
+                if (invoice) {
+                    // Prepara il payload per modifyDocumentJobs secondo la struttura API corretta
+                    var payload = {
+                        languages: ["en"],
+                        country: "US",
+                        extraction: {
+                            headerFields: [],
+                            lineItems: []
+                        }
+                    };
 
-                invoiceDetailsData.forEach(function (field) {
-                    invoice.HeaderFields[field.Label] = [field.Value, field.State]; // [Value, State]
-                }); */
+                    // Aggiungi Header Fields al payload come array
+                    headerFieldsData.forEach(function (field) {
+                        if (field.Label && field.Value !== undefined) {
+                            payload.extraction.headerFields.push({
+                                name: field.Label.toLowerCase().replace(/\s+/g, ''), // Converti label in name formato API
+                                value: field.Value,
+                                rawValue: field.RawValue || field.Value, // Usa RawValue se disponibile
+                                page: field.page || 1,
+                                coordinates: field.coordinates || {
+                                    x: 0, y: 0, w: 0, h: 0
+                                }
+                            });
+                        }
+                    });
 
-                await this.confirmDocumentJobs(invoice.id);
+                    // Aggiungi Line Items al payload come array di array
+                    lineItemsData.forEach(function (lineItem, index) {
+                        var lineItemFields = [];
+                        
+                        // Se i Line Items hanno una struttura con children (TreeTable)
+                        if (lineItem.children && Array.isArray(lineItem.children)) {
+                            lineItem.children.forEach(function (field) {
+                                if (field.Label && field.Value !== undefined) {
+                                    lineItemFields.push({
+                                        name: field.Label.toLowerCase().replace(/\s+/g, ''),
+                                        value: field.Value,
+                                        rawValue: field.RawValue || field.Value,
+                                        label: field.Label,
+                                        confidence: field.confidence || 0,
+                                        model: "ai",
+                                        page: field.page || 1,
+                                        coordinates: field.coordinates || {
+                                            x: 0, y: 0, w: 0, h: 0
+                                        }
+                                    });
+                                }
+                            });
+                        } else if (lineItem.fields && Array.isArray(lineItem.fields)) {
+                            // Se i Line Items hanno una struttura con fields (Panel)
+                            lineItem.fields.forEach(function (field) {
+                                if (field.Label && field.Value !== undefined) {
+                                    lineItemFields.push({
+                                        name: field.Label.toLowerCase().replace(/\s+/g, ''),
+                                        value: field.Value,
+                                        rawValue: field.RawValue || field.Value,
+                                        label: field.Label,
+                                        confidence: field.confidence || 0,
+                                        model: "ai",
+                                        page: field.page || 1,
+                                        coordinates: field.coordinates || {
+                                            x: 0, y: 0, w: 0, h: 0
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        
+                        if (lineItemFields.length > 0) {
+                            payload.extraction.lineItems.push(lineItemFields);
+                        }
+                    });
 
-                // Aggiorna il modello "invoice" con i dati modificati
-                sap.m.MessageToast.show(this.i18n.getText("changesSavedSuccessfully"));
-                //this.getRouter().navTo("view1");
-                this._onRouteMatched();
+                    // Chiama modifyDocumentJobs con il payload
+                    await this.modifyDocumentJobs(invoice.id, payload);
+
+                    // Disabilita la modalità di editing
+                    oModelDetails.setProperty("/editMode", false);
+
+                    // Aggiorna il modello "invoice" con i dati modificati
+                    sap.m.MessageToast.show(this.i18n.getText("changesSavedSuccessfully"));
+                    //this.getRouter().navTo("view1");
+                    this.callData(invoice.id);
+                }
+            } catch (e) {
+                console.log(e);
+                //sap.m.MessageBox.error("Errore durante il salvataggio: " + e.message);
+            } finally {
+                BusyIndicator.hide();
             }
-        }catch(e){
-            console.log(e);
-        } finally{
-            BusyIndicator.hide();
-        }
+        },
+
+        onConfirm: async function () {
+            try {
+
+                MessageBox.confirm(this.i18n.getText("confirmMessage"), {
+                    title: this.i18n.getText("conferma"),
+                    actions: [MessageBox.Action.YES, MessageBox.Action.NO],
+                    onClose: async function (oAction) {
+                        if (oAction === MessageBox.Action.YES) {
+                            var oModelInvoice = this.getView().getModel("invoice_new"); // Modello invoice
+                            // Trova la fattura che corrisponde all'ID
+                            var invoice = oModelInvoice.getData();
+
+                            // Se la fattura è trovata, aggiorna i dati
+                            if (invoice) {
+                                await this.confirmDocumentJobs(invoice.id);
+                                // Aggiorna il modello "invoice" con i dati modificati
+                                sap.m.MessageToast.show(this.i18n.getText("changesSavedSuccessfully"));
+                                //this.getRouter().navTo("view1");
+                                this.callData(invoice.id);
+                            }
+                        }
+                    }.bind(this)
+                });
+
+            } catch (e) {
+                console.log(e);
+            } finally {
+                BusyIndicator.hide();
+            }
         },
 
         onCancel: function () {
             var oModel = this.getView().getModel("invoiceDetails");
 
-            oModel.setData(this.oOriginalData);
+            // Crea una copia dei dati originali e aggiungi editMode = false
+            var oRestoredData = JSON.parse(JSON.stringify(this.oOriginalData));
+            oRestoredData.editMode = false;
+
+            // Ripristina i dati originali
+            oModel.setData(oRestoredData);
+
             sap.m.MessageToast.show(this.i18n.getText("changesCancelled"));
-            this.getPage().setShowFooter(this.getPage().getShowFooter());
+            this.getPage().setShowFooter(!this.getPage().getShowFooter());
             //  this.getRouter().navTo("view1");
         },
 
@@ -305,11 +419,11 @@ sap.ui.define([
                     columns: [
                         new sap.m.Column({ width: "0.1%" }),
                         new sap.m.Column({
-                            header: new sap.m.Text({ text: "Label" }),
+                            header: new sap.m.Text({ text: that.i18n.getText("label") }),
                             width: "50%"
                         }),
                         new sap.m.Column({
-                            header: new sap.m.Text({ text: "Value" }),
+                            header: new sap.m.Text({ text: that.i18n.getText("value") }),
                             width: "100%"
                         })
                     ]
@@ -336,7 +450,7 @@ sap.ui.define([
                                 value: field.Value,
                                 editable: {
                                     path: 'invoiceDetails>/editMode',
-                                    formatter: function(editMode) {
+                                    formatter: function (editMode) {
                                         return editMode === true;
                                     }
                                 },
@@ -358,14 +472,14 @@ sap.ui.define([
 
             // Ottieni il modello invoiceDetails
             var oModel = this.getView().getModel("invoiceDetails");
-            
+
             // Aggiungi una proprietà editMode al modello per gestire lo stato di editing
             if (!oModel.getProperty("/editMode")) {
                 oModel.setProperty("/editMode", true);
             } else {
                 oModel.setProperty("/editMode", !oModel.getProperty("/editMode"));
             }
-            
+
             // Aggiorna il binding di editable per tutti gli input
             oModel.refresh(true);
         }
