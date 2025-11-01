@@ -26,7 +26,7 @@
             <f:FlexibleColumnLayout id="flexibleColumnLayout" layout="TwoColumnsBeginExpanded">
                 <!-- Prima colonna: PDF Viewer -->
                 <f:beginColumnPages>
-                    <m:PDFViewer id="pdfViewerId" class="" title="{invoice_new>/fileName}" height="100%" width="100%" source="{pdfModel>/Source}" isTrustedSource="true" loaded=".onPDFLoaded" error=".onError" />
+                    <m:PDFViewer id="pdfViewerId" class="" showDownloadButton="false" height="100%" width="100%" source="{pdfModel>/Source}" isTrustedSource="true" loaded=".onPDFLoaded" error=".onError" />
                 </f:beginColumnPages>
 
                 <!-- Seconda colonna: ObjectPageLayout -->
@@ -35,7 +35,7 @@
                         <headerTitle>
                             <ObjectPageDynamicHeaderTitle>
                                 <expandedHeading>
-                                    <m:Title text="{invoice_new>/fileName}" wrapping="true" class="sapUiSmallMarginEnd" />
+                                    <m:Title text="Nome File: {invoice_new>/fileName}" wrapping="true" class="sapUiSmallMarginEnd" />
                                 </expandedHeading>
                                 <snappedHeading>
                                     <m:Title text="{invoice_new>fileName}" wrapping="true" class="sapUiSmallMarginEnd" />
@@ -47,22 +47,22 @@
                             <m:HBox width="100%" justifyContent="SpaceBetween" alignContent="End">
                                 <m:Avatar src="sap-icon://pdf-attachment" press="openPreview" />
                                 <m:HBox justifyContent="SpaceBetween">
+                                <m:Button text="{i18n>Registra}" type="Emphasized" press="onConfirm" visible="{= ${invoice_new>/status} === 'DONE'}" class="sapUiTinyMarginEnd"/>
                                 <m:Button text="{i18n>modifica}" type="Emphasized" press="onEnableEdit" class="sapUiTinyMarginEnd" visible="{= ${invoice_new>/status} === 'DONE'}"/>
-                                <m:Button text="{i18n>Registra}" type="Emphasized" press="onConfirm" visible="{= ${invoice_new>/status} === 'DONE'}"/>
+                                <m:Button text="{i18n>delete}" press="onDelete" id="deleteB" type="Emphasized" visible="{= ${invoice_new>/status} === 'DONE'}"/>
                                 </m:HBox>
                             </m:HBox>
-                            <m:HBox width="100%" justifyContent="Start" visible="{= ${invoice_new>/status} === 'DONE' ? false : true}" class="sapUiTinyMarginBottom sapUiTinyMarginTop">
+                            <!-- <m:HBox width="100%" justifyContent="Start" visible="{= ${invoice_new>/status} === 'DONE' ? false : true}" class="sapUiTinyMarginBottom sapUiTinyMarginTop">
                                 <m:HBox width="100%">
                                     <m:Label text="{i18n>data}:" class="sapUiTinyMarginEnd" />
-                                    <!-- <m:Text text="{invoice_new>/created}" class="boldText" /> -->
                                     <m:Text text="{parts: [{path: 'invoice>created'}, {value: 'dd-MM-yyyy HH:mm'}],
                                             formatter: '.formatter.formatDate'}"/>
                                 </m:HBox>
-                                <!-- <m:HBox width="25%">
+                                <m:HBox width="25%">
                                     <m:Label text="{i18n>ndocument}:" class="sapUiTinyMarginEnd sapUiTinyMarginStart" />
                                     <m:Text text="{invoice_new>/0/NumeroDocumentoSAP}" class="boldText" />
-                                </m:HBox> -->
-                            </m:HBox>
+                                </m:HBox>
+                            </m:HBox> -->
 
                             <m:HBox width="100%" justifyContent="SpaceBetween">
                                 <m:HBox width="50%">

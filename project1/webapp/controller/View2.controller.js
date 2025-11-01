@@ -357,7 +357,7 @@ sap.ui.define([
         openPreview: function (oEvent) {
             var getLayout = this.byId("flexibleColumnLayout").getLayout();
             if (getLayout === "MidColumnFullScreen") {
-                this.byId("flexibleColumnLayout").setLayout("TwoColumnsMidExpanded");
+                this.byId("flexibleColumnLayout").setLayout("TwoColumnsBeginExpanded");
             } else {
                 this.byId("flexibleColumnLayout").setLayout("MidColumnFullScreen");
             }
@@ -482,7 +482,32 @@ sap.ui.define([
 
             // Aggiorna il binding di editable per tutti gli input
             oModel.refresh(true);
-        }
+        },
+
+        onDelete: function () {
+
+            MessageBox.confirm(this.i18n.getText("deleteMultiple"), {
+                title: this.i18n.getText("Eliminazione"),
+                actions: [MessageBox.Action.YES, MessageBox.Action.NO],
+                onClose: async function (oAction) {
+                    if (oAction === MessageBox.Action.YES) {
+                        // Ottieni gli indici e rimuovi gli elementi
+                        var oModelInvoice = this.getView().getModel("invoice_new"); // Modello invoice
+                        // Trova la fattura che corrisponde all'ID
+                        var invoice = oModelInvoice.getData();
+                        var aJobsId = [];
+                        aJobsId.push(invoice.id);
+
+                        // Aggiorna il modello e svuota la selezione
+                        await this.deleteDocumentJobs(aJobsId);
+                        MessageBox.success(this.i18n.getText("deleteSuccess"), {
+                           onClose: this.onBack()
+                        });
+                        
+                    }
+                }.bind(this)
+            });
+        },
 
     });
 });

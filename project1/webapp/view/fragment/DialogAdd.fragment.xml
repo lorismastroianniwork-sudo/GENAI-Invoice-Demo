@@ -3,11 +3,11 @@
     xmlns:l="sap.ui.layout"
     xmlns:u="sap.ui.unified">
 
-    <Dialog id="addInvoiceDialog" title="{i18n>addNewInvoice}">
+    <Dialog id="addInvoiceDialog" title="{i18n>addNewInvoice}" class="sapUiResponsiveMargin">
         <content>
-            <VBox  class="customVBox">
-                <u:FileUploader id="fileUploader" name="myFileUpload" uploadUrl="upload/" tooltip="{i18n>uploadTooltip}" uploadComplete="handleUploadComplete"  change="onFileChange"/>
-            </VBox>
+            <HBox width="90%" class="customVBox" justifyContent="Center">
+                <u:FileUploader id="fileUploader" name="myFileUpload" uploadUrl="upload/" tooltip="{i18n>uploadTooltip}" uploadComplete="handleUploadComplete"  change="onFileChange" width="100%"/>
+            </HBox>
         </content>
 
         <beginButton>

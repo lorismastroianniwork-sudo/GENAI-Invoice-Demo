@@ -526,7 +526,7 @@ sap.ui.define([
                 return await that.uploadDocumentJobs(oFile);
             }).then(async function (oResponse) {
                 // Upload completato con successo
-                MessageToast.show(that.i18n.getText("uploadSuccess") || "File caricato con successo");
+                MessageToast.show(that.i18n.getText("uploadSuccess"));
 
                 // Pulisci il file uploader
                 oFileUploader.clear();
