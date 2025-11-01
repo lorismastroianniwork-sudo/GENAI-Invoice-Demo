@@ -17,14 +17,13 @@ sap.ui.define([
     return BaseController.extend("project1.controller.View1", {
         formatter: formatter,
 
-        
+
 
         onInit() {
             BusyIndicator.show(0);
             that = this;
             this._oRouter = sap.ui.core.UIComponent.getRouterFor(this);
             this._oRouter.getRoute("view1").attachMatched(this._onRouteMatched, this);
-
 
         },
 
@@ -45,28 +44,28 @@ sap.ui.define([
             }
 
             // Ottieni le tabelle
-               var tableToRegister = this.byId("tableToRegister");
-   
-               //this.formatFilter(tableToRegister);
-               var oBindingToRegister = tableToRegister.getBinding("items");
-   
-               // Crea i filtri per la tabella "Da registrare"
-               var aFiltersToRegister = [
-                   new Filter("status", FilterOperator.NE, "CONFIRMED")
-               ];
-               oBindingToRegister.filter(aFiltersToRegister);
-   
-               // Filtro per la tabella "Registrata"
-               var tableRegistered = this.byId("tableRegistered");
-               var oBindingRegistered = tableRegistered.getBinding("items");
-   
-               var aFiltersRegistered = [
-                   new Filter("status", FilterOperator.EQ, "CONFIRMED")
-               ];
-               oBindingRegistered.filter(aFiltersRegistered);
-   
-               // Imposta la tab selezionata
-               this.getView().byId("idIconTabBar").setSelectedKey("DONE");
+            var tableToRegister = this.byId("tableToRegister");
+
+            //this.formatFilter(tableToRegister);
+            var oBindingToRegister = tableToRegister.getBinding("items");
+
+            // Crea i filtri per la tabella "Da registrare"
+            var aFiltersToRegister = [
+                new Filter("status", FilterOperator.NE, "CONFIRMED")
+            ];
+            oBindingToRegister.filter(aFiltersToRegister);
+
+            // Filtro per la tabella "Registrata"
+            var tableRegistered = this.byId("tableRegistered");
+            var oBindingRegistered = tableRegistered.getBinding("items");
+
+            var aFiltersRegistered = [
+                new Filter("status", FilterOperator.EQ, "CONFIRMED")
+            ];
+            oBindingRegistered.filter(aFiltersRegistered);
+
+            // Imposta la tab selezionata
+            this.getView().byId("idIconTabBar").setSelectedKey("DONE");
         },
 
 
@@ -415,7 +414,7 @@ sap.ui.define([
                         let aIndices = aSelectedItems.map(item =>
                             parseInt(item.getBindingContext("invoice").getPath().split("/").pop())
                         ).sort((a, b) => b - a); // Ordine inverso per evitare problemi
-                        var aJobsId= [];
+                        var aJobsId = [];
                         aIndices.forEach(index => aJobsId.push(aInvoices[index].id));
 
                         // Aggiorna il modello e svuota la selezione
@@ -439,8 +438,8 @@ sap.ui.define([
                 deleteBtn.setEnabled(true);
 
             } else { */
-                //postBtn.setEnabled(false);
-                deleteBtn.setEnabled(true);
+            //postBtn.setEnabled(false);
+            deleteBtn.setEnabled(true);
 
             //}
         },
@@ -497,7 +496,7 @@ sap.ui.define([
         },
 
         handleUploadPress: function () {
-            
+
             var that = this;
             var oFileUploader = this.byId("fileUploader");
             var oUploadButton = this.byId("uploadButton");
@@ -517,7 +516,7 @@ sap.ui.define([
             oFileUploader.checkFileReadable().then(async function () {
                 // Ottieni il file dal FileUploader
                 var oFile = oFileUploader.oFileUpload.files[0];
-                
+
                 if (!oFile) {
                     MessageToast.show(that.i18n.getText("uploadFileSelectError"));
                     return;
@@ -528,11 +527,11 @@ sap.ui.define([
             }).then(async function (oResponse) {
                 // Upload completato con successo
                 MessageToast.show(that.i18n.getText("uploadSuccess") || "File caricato con successo");
-                
+
                 // Pulisci il file uploader
                 oFileUploader.clear();
                 oUploadButton.setEnabled(false);
-                
+
                 // Chiudi il dialog
                 that.onPressClose();
                 await that._onRouteMatched();
@@ -578,10 +577,10 @@ sap.ui.define([
 
                         oTable.removeSelections();
                         oModel.refresh(true);
-                        
+
                         // Riapplica i filtri per aggiornare entrambe le tabelle
-                       
-                        
+
+
                         if (aDocumentNumbers.length > 0) {
                             MessageBox.success(this.i18n.getText("savedMessage", [aDocumentNumbers.join(", ")]));
                         } else {
@@ -595,64 +594,141 @@ sap.ui.define([
         onSearch: function (oEvent) {
             // Ottieni il valore di ricerca
             var sQuery = oEvent.getParameter("query") || oEvent.getParameter("newValue");
-            
+
             // Ottieni il binding degli items della tabella
             var oTable = this.byId("tableToRegister");
             var oBinding = oTable.getBinding("items");
-            
+
             // Crea i filtri per cercare in tutte le colonne
             var aFilters = [];
-            
+
             if (sQuery && sQuery.length > 0) {
                 // Cerca in tutti i campi della fattura
                 aFilters.push(new Filter({
                     filters: [
                         new Filter("fileName", FilterOperator.Contains, sQuery),
-                        new Filter("status", FilterOperator.Contains, sQuery),
-                        new Filter("documentType", FilterOperator.Contains, sQuery),
-                        new Filter("created", FilterOperator.Contains, sQuery)
+                        /* new Filter("documentType", FilterOperator.Contains, sQuery),
+                        new Filter("created", FilterOperator.Contains, sQuery) */
                     ],
                     and: false // OR tra i filtri (almeno uno deve corrispondere)
                 }));
+
+                aFilters.push(new Filter("status", FilterOperator.NE, "CONFIRMED"));
             }
-            
+
             // Applica i filtri al binding
             oBinding.filter(aFilters);
-            if(!sQuery){
+            if (!sQuery) {
                 this.onFilterSelect(null, "DONE");
             }
-            
+
         },
 
         onSearchReg: function (oEvent) {
             // Ottieni il valore di ricerca
             var sQuery = oEvent.getParameter("query") || oEvent.getParameter("newValue");
-            
+
             // Ottieni il binding degli items della tabella
             var oTable = this.byId("tableRegistered");
             var oBinding = oTable.getBinding("items");
-            
+
             // Crea i filtri per cercare in tutte le colonne
             var aFilters = [];
-            
+
             if (sQuery && sQuery.length > 0) {
                 // Cerca in tutti i campi della fattura
                 aFilters.push(new Filter({
                     filters: [
                         new Filter("fileName", FilterOperator.Contains, sQuery),
-                        new Filter("status", FilterOperator.Contains, sQuery),
-                        new Filter("documentType", FilterOperator.Contains, sQuery),
-                        new Filter("created", FilterOperator.Contains, sQuery)
+                        /* new Filter("documentType", FilterOperator.Contains, sQuery),
+                        new Filter("created", FilterOperator.Contains, sQuery) */
                     ],
                     and: false // OR tra i filtri (almeno uno deve corrispondere)
                 }));
+                aFilters.push(new Filter("status", FilterOperator.EQ, "CONFIRMED"));
             }
-            
+
             // Applica i filtri al binding
             oBinding.filter(aFilters);
-            if(!sQuery){
+            if (!sQuery) {
                 this.onFilterSelect(null, "CONFIRMED");
             }
+        },
+
+        onStartAutomation: async function () {
+            try {
+                BusyIndicator.show(0);
+
+                // Costruisci l'URL usando l'approuter e la destination
+                var appId = this.getOwnerComponent().getManifestEntry("/sap.app/id");
+                var appPath = appId.replaceAll(".", "/");
+                var appModulePath = jQuery.sap.getModulePath(appPath);
+
+                // Endpoint attraverso la destination DestAutomation configurata nell'approuter
+                // Il prefisso /bpa-automation/ viene mappato dall'xs-app.json alla destination
+                var sBPAEndpoint = appModulePath + "/public/irpa/runtime/v1/apiTriggers/9c54d554-ecae-4988-bc4c-90895a7c1f63/runs";
+                var sApiKey = "7HGxPUCN183Cils8ip4k4C3N4BoPYqlP";
+
+                console.log("BPA Endpoint URL:", sBPAEndpoint);
+
+                // Prepara il payload per l'automazione
+                var oPayload = {
+                    "context": {}
+                };
+
+                // Chiamata al trigger SAP BPA attraverso l'approuter
+                var that = this;
+                return new Promise(function (resolve, reject) {
+                    $.ajax({
+                        url: sBPAEndpoint,
+                        type: "POST",
+                        headers: {
+                            "Accept": "application/json",
+                            "Content-Type": "application/json",
+                            "API-Key": sApiKey
+                        },
+                        data: JSON.stringify(oPayload),
+                        success: function (oData, textStatus, jqXHR) {
+                            console.log("BPA Automation triggered successfully:", oData);
+                            MessageToast.show("Automazione avviata con successo!");
+                            BusyIndicator.hide();
+                            resolve(oData);
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            var sErrorMessage = "Errore durante l'avvio dell'automazione";
+
+                            if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
+                                sErrorMessage += ": " + jqXHR.responseJSON.error.message;
+                            } else if (jqXHR.statusText) {
+                                sErrorMessage += ": " + jqXHR.statusText + " (Status: " + jqXHR.status + ")";
+                            }
+
+                            console.error("Error triggering BPA automation:", {
+                                status: jqXHR.status,
+                                statusText: jqXHR.statusText,
+                                response: jqXHR.responseText,
+                                error: errorThrown
+                            });
+
+                            MessageBox.error(sErrorMessage);
+                            BusyIndicator.hide();
+                            reject({
+                                status: jqXHR.status,
+                                message: sErrorMessage,
+                                details: jqXHR.responseText
+                            });
+                        }
+                    });
+                });
+
+            } catch (error) {
+                console.error("Error in onStartAutomation:", error);
+                BusyIndicator.hide();
+            }
+        },
+
+        onRefresh: function () {
+            this._onRouteMatched();
         }
 
 

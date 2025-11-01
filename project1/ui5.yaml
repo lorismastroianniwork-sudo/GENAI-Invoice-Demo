@@ -16,6 +16,9 @@ server:
             - /test-resources
           url: https://ui5.sap.com
         backend:
+          - path: /public/irpa/runtime/v1/apiTriggers/9c54d554-ecae-4988-bc4c-90895a7c1f63/runs
+            url: https://spa-api-gateway-bpi-us-prod.cfapps.us10.hana.ondemand.com
+            destination: DestAutomation
           - path: /document-information-extraction/v1
             url: https://aiservices-trial-dox.cfapps.us10.hana.ondemand.com
             destination: DOXAI_API

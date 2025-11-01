@@ -22,12 +22,14 @@
                 <items>
                     <IconTabFilter text="{i18n>tabToRegister}" key="DONE" icon="sap-icon://create-form">
                         <!-- Tab Da Registrare -->
-                        <Table width="100%" id="tableToRegister" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices'}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="MultiSelect" selectionChange="onSelectionChange">
+                        <Table width="100%" id="tableToRegister" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices', sorter: { path: 'created', descending: true }}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="MultiSelect" selectionChange="onSelectionChange">
                             <headerToolbar>
                                 <OverflowToolbar>
+                                    <Button text="{i18n>startAutomation}" press="onStartAutomation" id="startAutomationBtn" type="Emphasized" icon="sap-icon://process"/>
+                                    <Button text="{i18n>refreshData}" press="onRefresh" id="refresh" type="Emphasized" icon="sap-icon://refresh"/>
                                     <ToolbarSpacer/>
                                     <SearchField id="searchField" width="20rem" placeholder="{i18n>search}" search="onSearch" />
-                                    <Button press="onPressAdd" icon="sap-icon://add" tooltip="{i18n>add}" id="addBtn" />
+                                    <Button text="{i18n>add}" press="onPressAdd" icon="sap-icon://add" tooltip="{i18n>add}" id="addBtn" />
                                     <!-- <Button text="{i18n>post}" press="onPressPost" id="postBtn" enabled="false" type="Emphasized"/> -->
                                     <Button text="{i18n>delete}" press="onDelete" id="deleteBtn" enabled="false" type="Emphasized"/>
                                     <!-- <OverflowToolbarButton icon="sap-icon://sort" tooltip="{i18n>sort}" text="{i18n>sort}" press="onSort"/>
@@ -66,7 +68,7 @@
 
                     <IconTabFilter text="{i18n>tabRegistered}" key="CONFIRMED" icon="sap-icon://verified">
                         <!-- Tab Registrata -->
-                        <Table width="100%" id="tableRegistered" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices'}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="None" selectionChange="onSelectionChange">
+                        <Table width="100%" id="tableRegistered" inset="false" noDataText="{i18n>noDataText}" items="{path: 'invoice>/Invoices', sorter: {path: 'created', descending: true}}" autoPopinMode="true" sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true" class="table" mode="None" selectionChange="onSelectionChange">
                             <headerToolbar>
                                 <OverflowToolbar>
                                     <ToolbarSpacer/>

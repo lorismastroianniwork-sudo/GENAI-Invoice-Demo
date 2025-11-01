@@ -2,8 +2,14 @@
   "authenticationMethod": "route",
   "routes": [
     {
-      "source": "^/(.*)$",
-      "target": "/$1",
+      "source": "^/public/(.*)$",
+      "target": "/public/$1",
+      "destination": "DestAutomation",
+      "authenticationType": "none"
+    },
+    {
+      "source": "^/document-information-extraction/(.*)$",
+      "target": "/document-information-extraction/$1",
       "destination": "DOXAI_API",
       "authenticationType": "xsuaa"
     },
