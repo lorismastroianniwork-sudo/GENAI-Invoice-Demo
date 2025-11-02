@@ -43,26 +43,29 @@ sap.ui.define([
                 BusyIndicator.hide();
             }
 
-            // Ottieni le tabelle
+            // Ottieni le tabelle Grid Table (sap.ui.table.Table)
             var tableToRegister = this.byId("tableToRegister");
 
-            //this.formatFilter(tableToRegister);
-            var oBindingToRegister = tableToRegister.getBinding("items");
+            // Per Grid Table usiamo getBinding("rows") invece di getBinding("items")
+            var oBindingToRegister = tableToRegister.getBinding("rows");
 
             // Crea i filtri per la tabella "Da registrare"
             var aFiltersToRegister = [
                 new Filter("status", FilterOperator.NE, "CONFIRMED")
             ];
             oBindingToRegister.filter(aFiltersToRegister);
+            this.getView().getModel("invoice").setProperty("/countToBeReg", oBindingToRegister.getLength());
 
             // Filtro per la tabella "Registrata"
             var tableRegistered = this.byId("tableRegistered");
-            var oBindingRegistered = tableRegistered.getBinding("items");
+            var oBindingRegistered = tableRegistered.getBinding("rows");
 
             var aFiltersRegistered = [
                 new Filter("status", FilterOperator.EQ, "CONFIRMED")
             ];
             oBindingRegistered.filter(aFiltersRegistered);
+            this.getView().getModel("invoice").setProperty("/countReg", oBindingRegistered.getLength());
+            this.getView().getModel("invoice").refresh(true);
 
             // Imposta la tab selezionata
             this.getView().byId("idIconTabBar").setSelectedKey("DONE");
@@ -121,12 +124,12 @@ sap.ui.define([
             // Applica il filtro in base alla scheda selezionata
             if (sKey === "DONE") {
                 var oTable = this.byId("tableToRegister");
-                var oBinding = oTable.getBinding("items");
+                var oBinding = oTable.getBinding("rows");
 
                 aFilters.push(new Filter("status", FilterOperator.NE, "CONFIRMED"));
             } else if (sKey === "CONFIRMED") {
                 var oTable = this.byId("tableRegistered");
-                var oBinding = oTable.getBinding("items");
+                var oBinding = oTable.getBinding("rows");
                 aFilters.push(new Filter("status", FilterOperator.EQ, "CONFIRMED"));
 
             }
@@ -168,11 +171,14 @@ sap.ui.define([
             try {
                 BusyIndicator.show(0);
                 var parms = {};
-                var invoiceId = oEvent.getSource().getBindingContext("invoice").getProperty("id");
+                // Per Grid Table con RowAction, ottieni il binding context dalla row
+                var oRow = oEvent.getParameter("row");
+                var oContext = oRow.getBindingContext("invoice");
+                var invoiceId = oContext.getProperty("id");
                 parms.ID = invoiceId;
                 this.goToRoute("view2", { query: parms });
             } catch (e) {
-
+                console.error("Error in onRowSelect:", e);
             } finally {
                 //BusyIndicator.hide()
             }
@@ -239,7 +245,7 @@ sap.ui.define([
             }
 
             var mParams = oEvent.getParameters(),
-                oBinding = oTable.getBinding("items"),
+                oBinding = oTable.getBinding("rows"),
                 sPath,
                 bDescending,
                 aSorters = [];
@@ -344,7 +350,7 @@ sap.ui.define([
             }
             var mParams = oEvent.getParameters(),
                 filterName = Object.keys(mParams.filterCompoundKeys)[0],
-                oBinding = oTable.getBinding("items"),
+                oBinding = oTable.getBinding("rows"),
                 aFilters = [];
 
             mParams.filterItems.forEach(function (oItem) {
@@ -367,7 +373,7 @@ sap.ui.define([
             } else {
                 var oTable = this.byId("tableRegistered");
             }
-            var oBinding = oTable.getBinding("items");
+            var oBinding = oTable.getBinding("rows");
             var oIconTab = oView.byId("idIconTabBar");
             oBinding.filter([]);
             oBinding.sort([]);
@@ -397,10 +403,10 @@ sap.ui.define([
             const oModel = this.getView().getModel("invoice");
             let aInvoices = oModel.getProperty("/Invoices");
 
-            // Ottieni gli elementi selezionati
-            const aSelectedItems = oTable.getSelectedItems();
+            // Per Grid Table ottieni gli indici selezionati invece degli items
+            const aSelectedIndices = oTable.getSelectedIndices();
 
-            if (aSelectedItems.length === 0) {
+            if (aSelectedIndices.length === 0) {
                 MessageBox.warning(this.i18n.getText("noSelectionMsg"));
                 return;
             }
@@ -410,16 +416,19 @@ sap.ui.define([
                 actions: [MessageBox.Action.YES, MessageBox.Action.NO],
                 onClose: async function (oAction) {
                     if (oAction === MessageBox.Action.YES) {
-                        // Ottieni gli indici e rimuovi gli elementi
-                        let aIndices = aSelectedItems.map(item =>
-                            parseInt(item.getBindingContext("invoice").getPath().split("/").pop())
-                        ).sort((a, b) => b - a); // Ordine inverso per evitare problemi
+                        // Ottieni i context dei rows selezionati
                         var aJobsId = [];
-                        aIndices.forEach(index => aJobsId.push(aInvoices[index].id));
+                        aSelectedIndices.forEach(function(iIndex) {
+                            var oContext = oTable.getContextByIndex(iIndex);
+                            if (oContext) {
+                                var oInvoice = oContext.getObject();
+                                aJobsId.push(oInvoice.id);
+                            }
+                        });
 
                         // Aggiorna il modello e svuota la selezione
                         await this.deleteDocumentJobs(aJobsId);
-                        oTable.removeSelections();
+                        oTable.clearSelection();
                         MessageBox.success(this.i18n.getText("deleteSuccess"));
                         this._onRouteMatched();
                     }
@@ -429,19 +438,16 @@ sap.ui.define([
 
         onSelectionChange: function (oEvent) {
             const oTable = oEvent.getSource();
-            const aSelectedItems = oTable.getSelectedContexts();
-            //const postBtn = this.byId("postBtn");
+            // Per Grid Table usa getSelectedIndices() invece di getSelectedContexts()
+            const aSelectedIndices = oTable.getSelectedIndices();
             const deleteBtn = this.byId("deleteBtn");
 
-            /* if (aSelectedItems.length > 0) {
-                postBtn.setEnabled(true);
+            // Abilita il bottone delete se ci sono righe selezionate
+            if (aSelectedIndices.length > 0) {
                 deleteBtn.setEnabled(true);
-
-            } else { */
-            //postBtn.setEnabled(false);
-            deleteBtn.setEnabled(true);
-
-            //}
+            } else {
+                deleteBtn.setEnabled(false);
+            }
         },
 
         onFileChange: function () {
@@ -595,9 +601,9 @@ sap.ui.define([
             // Ottieni il valore di ricerca
             var sQuery = oEvent.getParameter("query") || oEvent.getParameter("newValue");
 
-            // Ottieni il binding degli items della tabella
+            // Ottieni il binding dei rows della Grid Table
             var oTable = this.byId("tableToRegister");
-            var oBinding = oTable.getBinding("items");
+            var oBinding = oTable.getBinding("rows");
 
             // Crea i filtri per cercare in tutte le colonne
             var aFilters = [];
@@ -628,9 +634,9 @@ sap.ui.define([
             // Ottieni il valore di ricerca
             var sQuery = oEvent.getParameter("query") || oEvent.getParameter("newValue");
 
-            // Ottieni il binding degli items della tabella
+            // Ottieni il binding dei rows della Grid Table
             var oTable = this.byId("tableRegistered");
-            var oBinding = oTable.getBinding("items");
+            var oBinding = oTable.getBinding("rows");
 
             // Crea i filtri per cercare in tutte le colonne
             var aFilters = [];

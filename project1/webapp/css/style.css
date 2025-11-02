@@ -121,5 +121,34 @@
     color: #32363A !important;
 } */
 
+/* Centra gli elementi dell'IconTabBar */
+.centeredIconTabBar .sapMITBHead {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+.centeredIconTabBar .sapMITBScrollContainer {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+.centeredIconTabBar .sapMITH {
+    display: flex !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+}
+
+.centeredIconTabBar .sapMITBContainerContent {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+.centeredIconTabBar .sapMITBFilter {
+    margin: 0 0.5rem !important;
+}
+
 
 
